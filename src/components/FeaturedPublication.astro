@@ -18,6 +18,11 @@ interface Props {
 
 const { publications } = Astro.props;
 
+const groups = [
+  { id: 'preprints', label: 'Preprints', items: publications.filter((p) => p.status !== 'published') },
+  { id: 'published', label: 'Published', items: publications.filter((p) => p.status === 'published') },
+].filter((group) => group.items.length > 0);
+
 const linkLabels = {
   publisher: 'Publisher',
   pdf: 'PDF',
@@ -64,10 +69,13 @@ const publicationGlassConfig = JSON.stringify({
 ---
 
 <section id="publications" class="featured-publication" aria-labelledby="featured-publication-heading">
-  <h2 id="featured-publication-heading" data-reveal data-reveal-order="0">Selected Publications</h2>
+  <h2 id="featured-publication-heading" data-reveal data-reveal-order="0">Publications</h2>
 
+  {groups.map((group) => (
+  <div class="publication-group" role="group" aria-labelledby={`publications-${group.id}`}>
+  <p id={`publications-${group.id}`} class="publication-group__label" data-reveal>{group.label}</p>
   <div class="publication-list">
-    {publications.map((publication, index) => {
+    {group.items.map((publication, index) => {
       const byline = getByline(publication);
       const links = getLinks(publication);
 
@@ -116,6 +124,8 @@ const publicationGlassConfig = JSON.stringify({
       );
     })}
   </div>
+  </div>
+  ))}
 </section>
 
 <style>
@@ -131,6 +141,20 @@ const publicationGlassConfig = JSON.stringify({
     font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: -0.025em;
+  }
+
+  .publication-group + .publication-group {
+    margin-top: 1.75rem;
+  }
+
+  .publication-group__label {
+    margin: 0 0 0.75rem;
+    color: var(--color-accent-secondary);
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
   }
 
   .publication-list {

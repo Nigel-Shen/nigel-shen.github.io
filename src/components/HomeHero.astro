@@ -3,6 +3,7 @@ import { FileText } from '@lucide/astro';
 import LinkButton from './LinkButton.astro';
 import LiquidGlassPortrait from './LiquidGlassPortrait.astro';
 import { profile } from '../data/profile';
+import { inlineMarkdown } from '../lib/inlineMarkdown';
 ---
 
 <section class="home-hero" aria-labelledby="home-title">
@@ -26,7 +27,7 @@ import { profile } from '../data/profile';
     </div>
 
     <div class="home-hero__details" data-reveal data-reveal-order="2">
-      <p class="home-hero__intro">{profile.homeIntro}</p>
+      <p class="home-hero__intro" set:html={inlineMarkdown(profile.homeIntro)} />
       <div class="home-hero__actions">
         <LinkButton href="/cv" variant="glass">
           <FileText class="h-4 w-4" aria-hidden="true" />
@@ -99,6 +100,24 @@ import { profile } from '../data/profile';
     color: var(--color-text-muted);
     font-size: 1.08rem;
     line-height: 1.68;
+  }
+
+  .home-hero__intro :global(a) {
+    color: var(--color-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .home-hero__intro :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  .home-hero__intro :global(a:focus-visible) {
+    border-radius: 0.2rem;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
   }
 
   .home-hero__actions {

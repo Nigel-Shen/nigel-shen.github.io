@@ -6,6 +6,7 @@ import HomeHero from '../components/HomeHero.astro';
 import HomeTimeline from '../components/HomeTimeline.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
 import { profile } from '../data/profile';
+import { stripInlineMarkdown } from '../lib/inlineMarkdown';
 
 const publications = (await getCollection('publications')).sort((a, b) => {
   if (b.data.year !== a.data.year) return b.data.year - a.data.year;
@@ -19,7 +20,7 @@ const newsItems = (await getCollection('news'))
 const positions = profile.timeline.slice(0, 4);
 ---
 
-<BaseLayout title="Home" description={profile.homeIntro}>
+<BaseLayout title="Home" description={stripInlineMarkdown(profile.homeIntro)}>
   <div class="home-page">
     <HomeHero />
 
