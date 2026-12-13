@@ -56,6 +56,7 @@ const research = defineCollection({
     })).default([]),
     relatedPublications: z.array(z.string()).default([]),
     citation: z.string().optional(),
+    cover: z.string().optional(),
     visual: z.object({
       folderPath: z.string(),
       filenamePrefix: z.string(),

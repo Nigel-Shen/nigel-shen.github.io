@@ -1,426 +1,392 @@
 ---
-import { Grid3X3, Orbit, Waves } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ResearchLens from '../components/ResearchLens.astro';
-import ResearchProjectRow from '../components/ResearchProjectRow.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
+import { profile } from '../data/profile';
 
 const projects = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
 
-const projectAnchors: Record<string, string> = {
-  'wavelet-adaptive-iim': 'project-immersed-methods',
-  'curvilinear-dg-methods': 'project-discontinuous-galerkin',
-  'free-space-pif': 'project-kinetic-plasma',
+const statusLabel: Record<string, string> = {
+  ongoing: 'Ongoing',
+  submitted: 'Submitted',
+  accepted: 'Accepted',
+  published: 'Published',
+  complete: 'Complete',
 };
 
-const themeGlassConfig = JSON.stringify({
-  button: true,
-  blurAmount: 0.3,
-  refraction: 0.25,
-  chromAberration: 0.145,
-  edgeHighlight: 0.22,
-  specular: 0,
-  fresnel: 1,
-  distortion: 0,
-  opacity: 1,
-  saturation: 0,
-  tintStrength: 0.3,
-  shadowOpacity: 0.22,
-  shadowSpread: 12,
-  shadowOffsetY: 2,
-  floating: false,
-});
+const themes = ['Immersed methods', 'Discontinuous Galerkin', 'Adaptivity', 'Kinetic plasma'];
 ---
 
 <BaseLayout
   title="Research"
-  description="Research from Nigel Shen on high-order numerical methods for complex fluid and kinetic plasma problems."
+  description="Research from Nigel Shen on high-order numerical methods for PDEs on complex domains, with applications to fluid dynamics and kinetic plasma."
   image="/assets/research/research-hero-field.png"
 >
-  <div class="research-page">
-    <section class="research-hero" aria-labelledby="research-title">
-      <div class="research-shell research-hero__grid">
-        <div class="research-hero__heading" data-reveal data-reveal-order="0">
-          <h1 id="research-title" class="research-hero__title">
-            <span>Research</span>
-          </h1>
-          <p class="research-hero__role">
-            High order numerical methods for PDEs on complex domains
+  <div class="rs-page">
+    <div class="rs-shell">
+      <aside class="rs-aside" aria-label="On this page">
+        <div class="rs-aside__inner">
+          <p class="rs-eyebrow">On this page</p>
+          <ol class="rs-toc">
+            <li><a href="#overview">Overview</a></li>
+            {projects.map((project, index) => (
+              <li><a href={`#project-${project.id}`}>{index + 1}. {project.data.title}</a></li>
+            ))}
+          </ol>
+          <div class="rs-aside__links">
+            <a href="/cv">CV</a>
+            <a href={profile.links.scholar} target="_blank" rel="noreferrer">Google Scholar</a>
+            <a href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="rs-main">
+        <section id="overview" class="rs-overview" aria-labelledby="research-title" data-reveal>
+          <h1 id="research-title" class="rs-title">Research</h1>
+          <p class="rs-lede">
+            I develop high-order numerical methods for partial differential equations on complex
+            domains, with applications to fluid dynamics.
           </p>
-        </div>
-
-        <div class="research-hero__visual" data-reveal data-reveal-order="1">
-          <ResearchLens
-            src="/assets/research/research-hero-field.png"
-            alt=""
-            size={448}
-            objectPosition="50% 50%"
-            landmarkLabel="Research areas"
-          >
-            <a
-              href="#project-immersed-methods"
-              class="research-theme research-theme--immersed"
-              data-liquid-glass-element
-              data-liquid-glass-shape="dome"
-              data-liquid-glass-z-scale="2"
-              data-config={themeGlassConfig}
-            >
-              <Waves aria-hidden="true" />
-              <span>Immersed methods</span>
-            </a>
-
-            <a
-              href="#project-discontinuous-galerkin"
-              class="research-theme research-theme--dg"
-              data-liquid-glass-element
-              data-liquid-glass-shape="dome"
-              data-liquid-glass-z-scale="2"
-              data-config={themeGlassConfig}
-            >
-              <Grid3X3 aria-hidden="true" />
-              <span>Discontinuous Galerkin</span>
-            </a>
-
-            <a
-              href="#project-kinetic-plasma"
-              class="research-theme research-theme--plasma"
-              data-liquid-glass-element
-              data-liquid-glass-shape="dome"
-              data-liquid-glass-z-scale="2"
-              data-config={themeGlassConfig}
-            >
-              <Orbit aria-hidden="true" />
-              <span>Kinetic plasma</span>
-            </a>
-          </ResearchLens>
-        </div>
-
-        <div class="research-hero__details" data-reveal data-reveal-order="2">
-          <p class="research-hero__intro">
-            My current research focuses on developing high-order algorithms for PDEs on complex domains, with applications to fluid dynamics problems. I am interested in embedded boundary methods, which does not require complex mesh generation. These methods include the immersed methods like immersed boundary method (IBM) and the immersed interface method (IIM), as well as discontinuous Galerkin (DG) methods on cut cell meshes. <br><br>
-
-            During my undergrad, I spent some time studying kinetic plasma simulations, with a particular focus on the structure-preserving particle-in-cell schemes.
+          <p class="rs-body">
+            Much of my work is on embedded boundary methods, which do not require complex mesh
+            generation. These include immersed methods, such as the immersed boundary method (IBM)
+            and the immersed interface method (IIM), and discontinuous Galerkin (DG) methods on
+            cut-cell meshes. As an undergraduate, I studied kinetic plasma simulation, with a focus
+            on structure-preserving particle-in-cell schemes.
           </p>
-        </div>
-      </div>
-    </section>
+          <ul class="rs-themes" aria-label="Research areas">
+            {themes.map((theme) => <li>{theme}</li>)}
+          </ul>
+        </section>
 
-    <section class="research-shell research-projects" aria-labelledby="selected-work-heading">
-      <h2 id="selected-work-heading" class="research-projects__heading" data-reveal data-reveal-order="0">
-        Selected work
-      </h2>
+        {projects.map((project, index) => {
+          const { data } = project;
+          const figure = data.figures[0];
+          const cover = data.cover ?? data.visual.mobileImage;
 
-      <div class="research-projects__list">
-        {projects.map((project, index) => (
-          <ResearchProjectRow
-            anchorId={projectAnchors[project.id] ?? `project-${project.id}`}
-            index={index}
-            title={project.data.title}
-            period={project.data.period}
-            summary={project.data.summary}
-            methods={project.data.methods}
-            detailHref={`/research/${project.id}`}
-            imageSrc={project.data.visual.mobileImage}
-            imageAlt={project.data.figures[0]?.alt ?? `Simulation output from ${project.data.title}`}
-          />
-        ))}
+          return (
+            <article id={`project-${project.id}`} class="rs-project" aria-labelledby={`title-${project.id}`} data-reveal>
+              <p class="rs-eyebrow">Project {index + 1} · {data.topics[0]}</p>
+              <h2 id={`title-${project.id}`} class="rs-project__title">
+                <a href={`/research/${project.id}`}>{data.title}</a>
+              </h2>
+              <p class="rs-project__meta">{data.period} · {statusLabel[data.status]}</p>
+
+              <figure class="rs-figure">
+                <a href={`/research/${project.id}`} tabindex="-1" aria-hidden="true">
+                  <img
+                    src={cover}
+                    alt={figure?.alt ?? `Simulation output from ${data.title}`}
+                    width="1600"
+                    height="900"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                </a>
+                {figure?.caption && (
+                  <figcaption><span>Figure {index + 1}.</span> {figure.caption}</figcaption>
+                )}
+              </figure>
+
+              <p class="rs-body rs-project__summary">{data.technicalSummary}</p>
+
+              <div class="rs-project__foot">
+                <span class="rs-project__methods">{data.methods.join(' · ')}</span>
+                <a href={`/research/${project.id}`} class="rs-more">Full project page <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          );
+        })}
       </div>
-    </section>
+    </div>
   </div>
 
   <ScrollReveal />
 </BaseLayout>
 
 <style>
-  .research-page {
+  @font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 900;
+    src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2-variations');
+  }
+
+  .rs-page {
+    --rs-serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
     min-height: 100svh;
-    overflow-x: clip;
     background: var(--color-canvas);
     color: var(--color-ink);
   }
 
-  .research-shell {
-    width: min(calc(100% - 3rem), 62.5rem);
-    margin-inline: auto;
-  }
-
-  .research-hero {
-    padding: 8.5rem 0 4.5rem;
-  }
-
-  .research-hero__grid {
+  .rs-shell {
     display: grid;
-    grid-template-areas:
-      'heading visual'
-      'details visual';
-    grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.92fr);
+    grid-template-columns: 12.5rem minmax(0, 47.5rem);
+    justify-content: center;
     column-gap: 4.5rem;
-    row-gap: 1.75rem;
-    align-items: center;
-    width: min(calc(100% - 3rem), 62.5rem);
+    width: min(calc(100% - 3rem), 67rem);
+    margin-inline: auto;
+    padding: 8.5rem 0 6rem;
   }
 
-  .research-hero__heading {
-    grid-area: heading;
-    align-self: end;
+  .rs-aside__inner {
+    position: sticky;
+    top: 7.5rem;
+    font-size: 0.9rem;
   }
 
-  .research-hero__details {
-    grid-area: details;
-    align-self: start;
-  }
-
-  .research-projects__heading {
+  .rs-eyebrow {
     margin: 0;
     color: var(--color-accent-secondary);
-    font-size: 0.73rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.13em;
+    line-height: 1.3;
     text-transform: uppercase;
   }
 
-  .research-hero__title {
-    display: inline-block;
-    margin: 0;
-    color: var(--color-ink);
-    font-family: "PilGi", "PilGi Regular", "Marker Felt", cursive;
-    font-size: clamp(4.25rem, 6.3vw, 6.4rem);
-    font-weight: 400;
-    line-height: 1.08;
-    letter-spacing: 0.025em;
-    text-wrap: balance;
-    word-spacing: -0.2em;
-  }
-
-  .research-hero__role {
-    margin: 1.75rem 0 0;
-    color: var(--color-ink);
-    font-size: clamp(1.45rem, 2.25vw, 2rem);
-    font-weight: 600;
-    line-height: 1.26;
-    letter-spacing: -0.035em;
-  }
-
-  .research-hero__intro {
-    max-width: 32rem;
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 1.08rem;
-    line-height: 1.68;
-  }
-
-  .research-hero__visual {
-    grid-area: visual;
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .research-theme {
-    --theme-orb-size: 7.35rem;
-    position: absolute;
-    z-index: 2;
-    isolation: isolate;
-    width: var(--theme-orb-size);
-    height: var(--theme-orb-size);
-    box-sizing: border-box;
+  .rs-toc {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.48rem;
-    border: 1px solid color-mix(in srgb, var(--color-border-strong) 54%, transparent);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.44), transparent 34%),
-      radial-gradient(
-        circle at 72% 78%,
-        color-mix(in srgb, var(--color-accent-secondary) 22%, transparent),
-        transparent 55%
-      ),
-      color-mix(in srgb, var(--color-surface) 44%, transparent);
-    color: rgba(248, 250, 252, 0.96);
-    padding: 1rem 0.75rem;
-    box-shadow:
-      inset 0 1px rgba(255, 255, 255, 0.3),
-      0 0.85rem 1.8rem rgba(24, 39, 61, 0.16);
-    font-size: 0.78rem;
-    font-weight: 650;
-    line-height: 1.18;
-    text-align: center;
+    gap: 0.75rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.4;
+  }
+
+  .rs-toc a,
+  .rs-aside__links a {
+    color: var(--color-text-muted);
     text-decoration: none;
-    text-shadow:
-      0 1px 2px rgba(2, 12, 27, 0.92),
-      0 0 0.45rem rgba(2, 12, 27, 0.72);
-    transition: color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    transition: color 150ms ease;
   }
 
-  .research-theme--immersed {
-    top: 15%;
-    left: 15%;
+  .rs-toc a:hover,
+  .rs-aside__links a:hover,
+  .rs-toc a[aria-current='true'] {
+    color: var(--color-ink);
   }
 
-  .research-theme--dg {
-    top: 20%;
-    right: 12%;
+  .rs-toc a[aria-current='true'] {
+    font-weight: 600;
   }
 
-  .research-theme--plasma {
-    right: 17%;
-    bottom: 13%;
+  .rs-aside__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  .research-theme:hover {
-    color: white;
-    transform: scale(1.045);
-    box-shadow:
-      inset 0 1px rgba(255, 255, 255, 0.35),
-      0 1rem 2.15rem rgba(24, 39, 61, 0.2);
+  .rs-overview {
+    padding-bottom: 3rem;
+    scroll-margin-top: 7rem;
   }
 
-  .research-theme:focus-visible {
+  .rs-title {
+    margin: 0;
+    font-family: var(--rs-serif);
+    font-size: clamp(2.6rem, 5vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  .rs-lede {
+    margin: 1.5rem 0 0;
+    color: var(--color-accent);
+    font-family: var(--rs-serif);
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    line-height: 1.5;
+  }
+
+  :global(.dark) .rs-lede {
+    color: var(--color-ink);
+  }
+
+  .rs-body {
+    margin: 1.25rem 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--rs-serif);
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  .rs-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rs-themes li {
+    padding: 0.38rem 0.8rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    color: var(--color-accent-secondary);
+    font-size: 0.82rem;
+    line-height: 1.2;
+  }
+
+  .rs-project {
+    padding: 3rem 0;
+    border-top: 1px solid var(--color-border);
+    scroll-margin-top: 6rem;
+  }
+
+  .rs-project__title {
+    margin: 0.65rem 0 0;
+    font-family: var(--rs-serif);
+    font-size: clamp(1.55rem, 2.8vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .rs-project__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .rs-project__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .rs-project__meta {
+    margin: 0.6rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .rs-figure {
+    margin: 1.75rem 0 0;
+  }
+
+  .rs-figure a {
+    display: block;
+  }
+
+  .rs-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+  }
+
+  .rs-figure figcaption {
+    margin-top: 0.65rem;
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .rs-figure figcaption span {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .rs-project__summary {
+    margin-top: 1.5rem;
+  }
+
+  .rs-project__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.6rem;
+    font-size: 0.9rem;
+  }
+
+  .rs-project__methods {
+    color: var(--color-text-muted);
+  }
+
+  .rs-more {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rs-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .rs-page a:focus-visible {
     outline: 2px solid var(--color-focus);
-    outline-offset: 4px;
-  }
-
-  .research-theme :global(svg) {
-    width: 1.35rem;
-    height: 1.35rem;
-    flex: 0 0 auto;
-    stroke-width: 1.7;
-    filter:
-      drop-shadow(0 1px 1px rgba(2, 12, 27, 0.9))
-      drop-shadow(0 0 0.3rem rgba(2, 12, 27, 0.68));
-  }
-
-  .research-projects {
-    padding: 3.55rem 0 4.75rem;
-  }
-
-  .research-projects__heading {
-    margin-bottom: 0.55rem;
-  }
-
-  .research-projects__list {
-    border-top: 0;
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   @media (max-width: 56rem) {
-    .research-hero {
-      padding-top: 7.5rem;
-    }
-
-    .research-hero__grid {
-      grid-template-areas:
-        'heading'
-        'visual'
-        'details';
+    .rs-shell {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-      width: min(calc(100% - 3rem), 38rem);
+      width: min(calc(100% - 3rem), 44rem);
+      padding-top: 7rem;
     }
 
-    .research-hero__visual {
-      justify-content: center;
-    }
-
-    .research-hero__intro {
-      max-width: 36rem;
-    }
-  }
-
-  @media (max-width: 44rem) {
-    .research-shell {
-      width: min(calc(100% - 3rem), 35rem);
-    }
-
-    .research-hero__grid {
-      width: min(calc(100% - 3rem), 38rem);
-    }
-
-    .research-projects {
-      padding-top: 2.75rem;
+    .rs-aside {
+      display: none;
     }
   }
 
   @media (max-width: 40rem) {
-    .research-hero {
-      padding: 6.4rem 0 2.4rem;
+    .rs-shell {
+      padding: 6.25rem 0 4rem;
     }
 
-    .research-hero__grid {
-      gap: 1.2rem;
-      width: min(calc(100% - 3rem), 38rem);
+    .rs-body {
+      font-size: 1.04rem;
     }
 
-    .research-hero__title {
-      font-size: clamp(3.05rem, 14vw, 3.55rem);
-      line-height: 1.08;
-      letter-spacing: 0.015em;
-      word-spacing: -0.16em;
-    }
 
-    .research-hero__role {
-      margin-top: 0.95rem;
-      font-size: 1.06rem;
-      line-height: 1.34;
-    }
-
-    .research-hero__intro {
-      font-size: 0.98rem;
-      line-height: 1.55;
-    }
-
-    .research-theme {
-      --theme-orb-size: 6rem;
-    }
-
-    /* Pulled inward so the orbs stay inside a 375px viewport. */
-    .research-theme--immersed {
-      top: 14%;
-      left: 19%;
-    }
-
-    .research-theme--dg {
-      top: 18%;
-      right: 17%;
-    }
-
-    .research-theme--plasma {
-      right: 18%;
-      bottom: 12%;
-    }
-
-    .research-theme {
-      gap: 0.32rem;
-      padding: 0.75rem 0.45rem;
-      font-size: 0.67rem;
-    }
-
-    .research-theme :global(svg) {
-      width: 1.1rem;
-      height: 1.1rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .research-theme {
-      transition: none;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .research-theme {
-      border-color: var(--color-border-strong);
-      background: var(--color-surface);
-      color: var(--color-ink);
-      box-shadow: 0 0.75rem 1.5rem rgba(24, 39, 61, 0.12);
-      text-shadow: none;
-    }
-
-    .research-theme :global(svg) {
-      filter: none;
+    .rs-project {
+      padding: 2.4rem 0;
     }
   }
 </style>
+
+<script>
+  // Highlight the section currently in view in the side index.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rs-toc a'));
+  const targets = links
+    .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') ?? ''))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (links.length && 'IntersectionObserver' in window) {
+    const setCurrent = (id: string) => {
+      links.forEach((link) => {
+        link.setAttribute('aria-current', link.getAttribute('href') === `#${id}` ? 'true' : 'false');
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setCurrent(visible[0].target.id);
+      },
+      { rootMargin: '-20% 0px -60% 0px' }
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    setCurrent('overview');
+  }
+</script>
