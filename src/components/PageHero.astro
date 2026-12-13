@@ -1,0 +1,115 @@
+---
+/**
+ * Shared page header for secondary pages (writing, CV), matching the
+ * script-title + role + intro rhythm of the home and research heroes.
+ */
+interface Props {
+  title: string;
+  role: string;
+  titleId?: string;
+}
+
+const { title, role, titleId = 'page-title' } = Astro.props;
+---
+
+<header class="page-hero page-shell">
+  <div data-reveal data-reveal-order="0">
+    <h1 id={titleId} class="page-hero__title">{title}</h1>
+    <p class="page-hero__role">{role}</p>
+  </div>
+
+  <div class="page-hero__details" data-reveal data-reveal-order="1">
+    <slot />
+  </div>
+</header>
+
+<style is:global>
+  .page-shell {
+    width: min(calc(100% - 3rem), 62.5rem);
+    margin-inline: auto;
+  }
+
+  .page-section-label {
+    margin: 0;
+    color: var(--color-accent-secondary);
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .page-chip {
+    display: inline-block;
+    border: 1px solid var(--color-border);
+    border-radius: 0.38rem;
+    background: color-mix(in srgb, var(--color-surface) 56%, transparent);
+    color: var(--color-text-muted);
+    padding: 0.34rem 0.58rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+</style>
+
+<style>
+  .page-hero {
+    padding: 8.5rem 0 3rem;
+  }
+
+  .page-hero__title {
+    display: inline-block;
+    margin: 0;
+    color: var(--color-ink);
+    font-family: "PilGi", "PilGi Regular", "Marker Felt", cursive;
+    font-size: clamp(4.25rem, 6.3vw, 6.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.025em;
+    word-spacing: -0.2em;
+  }
+
+  .page-hero__role {
+    margin: 1.5rem 0 0;
+    color: var(--color-ink);
+    font-size: clamp(1.45rem, 2.25vw, 2rem);
+    font-weight: 600;
+    line-height: 1.26;
+    letter-spacing: -0.035em;
+  }
+
+  .page-hero__details {
+    max-width: 40rem;
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 1.08rem;
+    line-height: 1.68;
+  }
+
+  .page-hero__details:empty {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .page-hero {
+      padding: 6.4rem 0 2.4rem;
+    }
+
+    .page-hero__title {
+      font-size: clamp(3.05rem, 14vw, 3.55rem);
+      word-spacing: -0.16em;
+    }
+
+    .page-hero__role {
+      margin-top: 0.95rem;
+      font-size: 1.06rem;
+      line-height: 1.34;
+    }
+
+    .page-hero__details {
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+  }
+</style>

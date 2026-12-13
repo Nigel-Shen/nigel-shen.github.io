@@ -1,97 +1,255 @@
 ---
+import { Download } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LinkButton from '../components/LinkButton.astro';
+import PageHero from '../components/PageHero.astro';
+import ScrollReveal from '../components/ScrollReveal.astro';
+import { cv, type CvEntry } from '../data/cv';
 import { profile } from '../data/profile';
 
-const hasPdf = Boolean(profile.cv.pdfPath);
+const sections: Array<{ id: string; label: string; entries: CvEntry[] }> = [
+  { id: 'education', label: 'Education', entries: cv.education },
+  { id: 'research', label: 'Research experience', entries: cv.research },
+  { id: 'honors', label: 'Honors & fellowships', entries: cv.honors },
+  { id: 'teaching', label: 'Teaching', entries: cv.teaching },
+  { id: 'presentations', label: 'Presentations', entries: cv.presentations },
+];
+
+const lastUpdated = new Date(`${profile.cv.lastUpdated}T00:00:00`).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+});
 ---
 
 <BaseLayout
   title="CV"
-  description="Academic CV for Nigel Shen, including education, research appointments, honors, technical skills, and PDF download status."
+  description="Academic CV for Nigel Shen: education, research experience, publications, honors, teaching, and presentations."
 >
-  <section class="min-h-screen px-6 py-24 bg-slate-50 dark:bg-slate-950">
-    <div class="max-w-5xl mx-auto">
-      <header class="mb-12">
-        <p class="mb-3 font-mono text-sm uppercase tracking-widest text-blue-600 dark:text-blue-400">Curriculum Vitae</p>
-        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 class="text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
-              {profile.name}
-            </h1>
-            <p class="max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-              {profile.role} at {profile.institution}.
-            </p>
-          </div>
-
-          {hasPdf ? (
-            <a
-              href={profile.cv.pdfPath}
-              class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-colors hover:bg-blue-500"
-            >
-              Download PDF
-            </a>
-          ) : (
-            <span
-              aria-disabled="true"
-              class="inline-flex cursor-not-allowed items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-700 px-5 py-3 text-sm font-bold text-slate-400 dark:text-slate-500"
-              title="CV PDF unavailable"
-            >
-              PDF Unavailable
-            </span>
-          )}
-        </div>
-      </header>
-
-      <div class="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8">
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Education & Appointments</h2>
-          <div class="space-y-6">
-            {profile.timeline.map((item) => (
-              <div class="border-l-2 border-slate-200 dark:border-slate-700 pl-4">
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">{item.period}</div>
-                <div class="font-bold text-slate-900 dark:text-white">{item.title}</div>
-                <div class="text-sm text-slate-600 dark:text-slate-400 mt-1">{item.description}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <aside class="space-y-6">
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Contact</h2>
-            <div class="space-y-3 text-sm">
-              <a href={`mailto:${profile.email}`} class="block text-blue-600 dark:text-blue-400 hover:underline">{profile.email}</a>
-              <a href={profile.links.github} target="_blank" rel="noreferrer" class="block text-blue-600 dark:text-blue-400 hover:underline">GitHub</a>
-              <a href={profile.links.scholar} target="_blank" rel="noreferrer" class="block text-blue-600 dark:text-blue-400 hover:underline">Google Scholar</a>
-            </div>
-          </section>
-
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Honors</h2>
-            <ul class="space-y-4">
-              {profile.honors.map((honor) => (
-                <li>
-                  <div class="font-bold text-sm text-slate-900 dark:text-white">{honor.title}</div>
-                  <div class="text-xs text-slate-500 dark:text-slate-400">{honor.institution}, {honor.year}</div>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Skills</h2>
-            <div class="flex flex-wrap gap-2">
-              {profile.skills.map((skill) => (
-                <span class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </section>
-        </aside>
+  <div class="cv-page">
+    <PageHero title="CV" role={`${profile.role} @ MIT`}>
+      <p>{cv.summary}</p>
+      <div class="cv-actions">
+        {profile.cv.pdfPath && (
+          <LinkButton href={profile.cv.pdfPath} variant="glass" external>
+            <Download class="h-4 w-4" aria-hidden="true" />
+            Download PDF
+          </LinkButton>
+        )}
+        <a class="cv-link" href={`mailto:${profile.email}`}>{profile.email}</a>
       </div>
+    </PageHero>
 
-      <p class="mt-8 text-sm text-slate-500 dark:text-slate-500">Last updated: {profile.cv.lastUpdated}</p>
+    <div class="page-shell cv-body">
+      {sections.slice(0, 2).map((section) => (
+        <section class="cv-section" aria-labelledby={`cv-${section.id}`} data-reveal>
+          <h2 id={`cv-${section.id}`} class="page-section-label">{section.label}</h2>
+          <ul class="cv-entries">
+            {section.entries.map((entry) => (
+              <li class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3>{entry.title}</h3>
+                  <span class="cv-entry__period">{entry.period}</span>
+                </div>
+                {entry.subtitle && <p class="cv-entry__subtitle">{entry.subtitle}</p>}
+                {entry.detail && <p class="cv-entry__detail">{entry.detail}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="cv-section" aria-labelledby="cv-publications" data-reveal>
+        <h2 id="cv-publications" class="page-section-label">Publications</h2>
+        <ol class="cv-entries cv-publications">
+          {cv.publications.map((publication) => (
+            <li class="cv-entry">
+              <h3>{publication.title}</h3>
+              <p class="cv-entry__subtitle">{publication.authors}</p>
+              <p class="cv-entry__detail">{publication.venue}, {publication.year}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {sections.slice(2).map((section) => (
+        <section class="cv-section" aria-labelledby={`cv-${section.id}`} data-reveal>
+          <h2 id={`cv-${section.id}`} class="page-section-label">{section.label}</h2>
+          <ul class="cv-entries">
+            {section.entries.map((entry) => (
+              <li class="cv-entry">
+                <div class="cv-entry__head">
+                  <h3>{entry.title}</h3>
+                  <span class="cv-entry__period">{entry.period}</span>
+                </div>
+                {entry.subtitle && <p class="cv-entry__subtitle">{entry.subtitle}</p>}
+                {entry.detail && <p class="cv-entry__detail">{entry.detail}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="cv-section" aria-labelledby="cv-skills" data-reveal>
+        <h2 id="cv-skills" class="page-section-label">Skills</h2>
+        <dl class="cv-skills">
+          {cv.skills.map((group) => (
+            <div>
+              <dt>{group.label}</dt>
+              <dd>
+                {group.items.map((item) => <span class="page-chip">{item}</span>)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <p class="cv-updated">Last updated {lastUpdated}</p>
     </div>
-  </section>
+  </div>
+
+  <ScrollReveal />
 </BaseLayout>
+
+<style>
+  .cv-page {
+    min-height: 100svh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1.6rem;
+  }
+
+  .cv-link {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    text-underline-offset: 0.18em;
+  }
+
+  .cv-link:hover {
+    color: var(--color-ink);
+  }
+
+  .cv-body {
+    padding: 1rem 0 5.5rem;
+  }
+
+  .cv-section {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 2rem;
+    padding: 2.25rem 0;
+    border-top: 1px solid var(--color-border);
+    scroll-margin-top: 6rem;
+  }
+
+  .cv-section .page-section-label {
+    padding-top: 0.3rem;
+  }
+
+  .cv-entries {
+    display: grid;
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv-publications {
+    padding-left: 1.3rem;
+    list-style: decimal;
+  }
+
+  .cv-publications li::marker {
+    color: var(--color-accent-secondary);
+    font-size: 0.9rem;
+  }
+
+  .cv-entry__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .cv-entry h3 {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .cv-entry__period {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cv-entry__subtitle,
+  .cv-entry__detail {
+    margin: 0.3rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .cv-entry__subtitle {
+    font-style: italic;
+  }
+
+  .cv-skills {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .cv-skills div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .cv-skills dt {
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .cv-skills dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .cv-updated {
+    margin: 0;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 44rem) {
+    .cv-section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      padding: 1.9rem 0;
+    }
+
+    .cv-skills div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+</style>

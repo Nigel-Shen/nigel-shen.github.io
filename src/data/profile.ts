@@ -15,8 +15,8 @@ export const profile = {
     scholar: 'https://scholar.google.com/citations?user=1TIG2qwAAAAJ&hl=zh-CN',
   },
   cv: {
-    pdfPath: null as string | null,
-    lastUpdated: '2026-06-14',
+    pdfPath: '/cv/Nigel_Shen_CV.pdf' as string | null,
+    lastUpdated: '2026-12-13',
   },
   timeline: [
     {
