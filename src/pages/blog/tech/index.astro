@@ -1,16 +1,18 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 
-// 1. Fetch all markdown files in this folder
-const allPosts = await Astro.glob('./*.md');
+const postModules = import.meta.glob('./*.md', { eager: true });
+const allPosts = Object.values(postModules);
 
-// 2. Sort posts by date (Newest first)
 const sortedPosts = allPosts.sort((a, b) => 
   new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf()
 );
 ---
 
-<BaseLayout title="Technical Blog">
+<BaseLayout
+  title="Technical Blog"
+  description="Technical writing by Nigel Shen on Julia, numerical methods, scientific computing, and open-source software."
+>
   <div class="min-h-screen py-24 px-6 bg-slate-50 dark:bg-slate-950">
     
     <div class="max-w-4xl mx-auto">
@@ -76,4 +78,4 @@ const sortedPosts = allPosts.sort((a, b) =>
 
     </div>
   </div>
-</BaseLayout> 
+</BaseLayout>

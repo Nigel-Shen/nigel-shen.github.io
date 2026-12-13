@@ -2,8 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Global Styles */
+:root {
+  color-scheme: light;
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #132238;
+  --color-text-muted: #46566b;
+  --color-accent: #24364b;
+  --color-accent-hover: #1b2a3d;
+  --color-accent-secondary: #3f5874;
+  --color-border: rgba(19, 34, 56, 0.14);
+  --color-border-strong: rgba(19, 34, 56, 0.24);
+  --color-focus: #3f5874;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-canvas: #0b1119;
+  --color-surface: #111a25;
+  --color-ink: #f4f7fa;
+  --color-text-muted: #aab6c5;
+  --color-accent: #365878;
+  --color-accent-hover: #42698c;
+  --color-accent-secondary: #8fa1b6;
+  --color-border: rgba(255, 255, 255, 0.13);
+  --color-border-strong: rgba(255, 255, 255, 0.22);
+  --color-focus: #9db1c8;
+}
+
+html {
+  min-width: 20rem;
+  scroll-padding-top: 6.5rem;
+  background: var(--color-canvas);
+}
+
 body {
+  min-height: 100vh;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-accent-secondary);
+  color: white;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

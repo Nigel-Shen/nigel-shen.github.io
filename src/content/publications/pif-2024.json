@@ -1,0 +1,17 @@
+{
+  "title": "A particle-in-Fourier method with semi-discrete energy conservation for non-periodic boundary conditions",
+  "authors": ["Changxiao Nigel Shen", "Antoine Cerfon", "Sriramkrishnan Muralikrishnan"],
+  "year": 2024,
+  "status": "published",
+  "venue": "Journal of Computational Physics 519, 113390",
+  "selected": false,
+  "links": {
+    "publisher": "https://www.sciencedirect.com/science/article/pii/S0021999124006387",
+    "pdf": null,
+    "doi": "https://doi.org/10.1016/j.jcp.2024.113390",
+    "arxiv": null,
+    "code": null,
+    "project": null
+  },
+  "bibtex": "@article{Shen2024ParticleInFourier,\n  title = {A particle-in-Fourier method with semi-discrete energy conservation for non-periodic boundary conditions},\n  author = {Shen, Changxiao Nigel and Cerfon, Antoine and Muralikrishnan, Sriramkrishnan},\n  journal = {Journal of Computational Physics},\n  volume = {519},\n  pages = {113390},\n  year = {2024},\n  doi = {10.1016/j.jcp.2024.113390}\n}"
+}

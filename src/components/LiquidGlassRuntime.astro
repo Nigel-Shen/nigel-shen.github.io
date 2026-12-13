@@ -1,0 +1,175 @@
+<script>
+  import { LiquidGlass } from '@ybouane/liquidglass';
+
+  const reducedTransparencyQuery = window.matchMedia(
+    '(prefers-reduced-transparency: reduce)',
+  );
+  const activeInstances = new Set<Awaited<ReturnType<typeof LiquidGlass.init>>>();
+  const teardowns: Array<() => void> = [];
+  let pageIsLeaving = false;
+  let initializationGeneration = 0;
+  let themeRefreshTimer: number | undefined;
+
+  /**
+   * Update geometry that depends on a surface's rendered dimensions. Static
+   * rounded panels keep the server-provided radii in their data-config.
+   */
+  function updateResponsiveGeometry(element: HTMLElement) {
+    const shape = element.dataset.liquidGlassShape;
+    if (!shape) return;
+
+    const radius = Math.min(element.offsetWidth, element.offsetHeight) / 2;
+    if (radius <= 0) return;
+
+    let config: Record<string, unknown> = {};
+    try {
+      config = JSON.parse(element.dataset.config || '{}');
+    } catch {
+      // Invalid element configuration falls back to the package defaults.
+    }
+
+    const configuredScale = Number(element.dataset.liquidGlassZScale ?? 1);
+    const zScale = Number.isFinite(configuredScale) ? configuredScale : 1;
+    const zRadius = shape === 'dome'
+      ? radius * zScale
+      : Math.min(radius, 24) * zScale;
+    const previousCornerRadius = Number(config.cornerRadius ?? -1);
+    const previousZRadius = Number(config.zRadius ?? -1);
+    if (
+      Math.abs(previousCornerRadius - radius) < 0.5
+      && Math.abs(previousZRadius - zRadius) < 0.5
+    ) return;
+
+    element.dataset.config = JSON.stringify({
+      ...config,
+      cornerRadius: radius,
+      zRadius,
+    });
+  }
+
+  /** Initialize one isolated LiquidGlass capture root and its direct surfaces. */
+  async function initializeRoot(root: HTMLElement) {
+    const glassElements = Array.from(root.children).filter(
+      (child): child is HTMLElement => (
+        child instanceof HTMLElement
+        && child.hasAttribute('data-liquid-glass-element')
+      ),
+    );
+    if (glassElements.length === 0 || reducedTransparencyQuery.matches) return null;
+
+    try {
+      const images = Array.from(root.querySelectorAll('img'));
+      await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
+      const capturesPageContent = root.hasAttribute('data-liquid-glass-page-root');
+      if (!capturesPageContent && images.some((image) => image.naturalWidth === 0)) return null;
+
+      for (const element of glassElements) updateResponsiveGeometry(element);
+
+      const instance = await LiquidGlass.init({ root, glassElements });
+      if (pageIsLeaving) {
+        instance.destroy();
+        return null;
+      }
+
+      activeInstances.add(instance);
+
+      const responsiveElements = glassElements.filter(
+        (element) => Boolean(element.dataset.liquidGlassShape),
+      );
+      const resizeObserver = responsiveElements.length > 0
+        ? new ResizeObserver(() => {
+            for (const element of responsiveElements) updateResponsiveGeometry(element);
+          })
+        : null;
+
+      if (resizeObserver) resizeObserver.observe(root);
+
+      // A fixed navbar samples a different strip of the page as the document
+      // scrolls. The package does not observe scrolling itself, so explicitly
+      // invalidate this capture root whenever that sampled strip changes.
+      const markPageScroll = capturesPageContent
+        ? () => instance.markChanged()
+        : null;
+      if (markPageScroll) {
+        window.addEventListener('scroll', markPageScroll, { passive: true });
+      }
+
+      return () => {
+        resizeObserver?.disconnect();
+        if (markPageScroll) window.removeEventListener('scroll', markPageScroll);
+        activeInstances.delete(instance);
+        instance.destroy();
+      };
+    } catch (error) {
+      console.warn(
+        'A liquid glass surface could not initialize; using its CSS fallback.',
+        error,
+      );
+      return null;
+    }
+  }
+
+  function destroyAllInstances() {
+    initializationGeneration += 1;
+    for (const teardown of teardowns) teardown();
+    teardowns.length = 0;
+  }
+
+  async function initializeAllRoots() {
+    const generation = ++initializationGeneration;
+    const roots = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-liquid-glass-root]'),
+    );
+    const localRoots = roots.filter(
+      (root) => !root.hasAttribute('data-liquid-glass-page-root'),
+    );
+    const pageRoots = roots.filter(
+      (root) => root.hasAttribute('data-liquid-glass-page-root'),
+    );
+    const initializers: Array<(() => void) | null> = [];
+
+    // Finish the portrait, button, and card renderers first. The page-level
+    // navbar capture then sees the same fully rendered content as the user.
+    for (const group of [localRoots, pageRoots]) {
+      initializers.push(...await Promise.all(group.map(initializeRoot)));
+
+      // A theme change or page exit may supersede an in-flight initialization.
+      if (generation !== initializationGeneration || pageIsLeaving) {
+        for (const teardown of initializers) teardown?.();
+        return;
+      }
+    }
+
+    for (const teardown of initializers) {
+      if (teardown) teardowns.push(teardown);
+    }
+  }
+
+  void initializeAllRoots();
+
+  // Recreate renderers after a theme change. The package's in-place recapture
+  // can retain the prior light buffer, while a fresh capture reliably adopts
+  // the new CSS-driven scene colors.
+  const themeObserver = new MutationObserver(() => {
+    window.clearTimeout(themeRefreshTimer);
+    themeRefreshTimer = window.setTimeout(() => {
+      destroyAllInstances();
+      void initializeAllRoots();
+    });
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
+
+  window.addEventListener(
+    'pagehide',
+    () => {
+      pageIsLeaving = true;
+      window.clearTimeout(themeRefreshTimer);
+      themeObserver.disconnect();
+      destroyAllInstances();
+    },
+    { once: true },
+  );
+</script>

@@ -1,46 +1,56 @@
-# Astro Starter Kit: Basics
+# Nigel Shen Academic Website
+
+Astro + Tailwind static site for Nigel Shen's personal academic portfolio. The site presents research projects, writing, publications, CV material, and selected personal pages.
+
+## Stack
+
+- Astro 5 for static site generation
+- Tailwind CSS for styling
+- Markdown with math and code highlighting through `remark-math`, `rehype-katex`, and Shiki
+- Structured content collections for research, news, writing, publications, and talks
+
+## Development
+
+Install dependencies once:
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Start the local development server:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+npm run dev
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Build the production site:
 
-## 🧞 Commands
+```sh
+npm run build
+```
 
-All commands are run from the root of the project, from a terminal:
+Preview a production build:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+```sh
+npm run preview
+```
 
-## 👀 Want to learn more?
+## Content Editing
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Shared profile, timeline, honors, links, skills, and CV settings live in `src/data/profile.ts`.
+
+Structured content lives in `src/content/`:
+
+- `research/`: one JSON entry per research project
+- `news/`: short dated updates for homepage and academic pages
+- `writing/`: writing index metadata
+- `publications/`: one JSON entry per journal article or preprint
+- `talks/`: future talk, poster, or seminar entries
+
+Research entries include the simulation frame settings used by `ScrollProject.astro`. Leave unavailable project links as `null`; components render them as disabled states instead of broken placeholder links.
+
+The current CV page is PDF-centered and ready for `public/cv.pdf`. Until a PDF is added and `profile.cv.pdfPath` is set, the page shows a disabled download state and structured CV summary.
+
+## Deployment Notes
+
+The site builds to `dist/`. Set the production domain in `astro.config.mjs` later if canonical URLs and generated sitemap support are added. Run `npm run build` before deployment and check for content collection or route warnings.

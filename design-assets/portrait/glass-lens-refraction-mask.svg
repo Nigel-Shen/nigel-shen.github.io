@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1333" viewBox="0 0 1440 1333">
+  <defs>
+    <clipPath id="aperture">
+      <path d="M705 95 C870 83 955 174 1016 320 C1050 399 1172 431 1250 526 C1333 627 1337 775 1273 889 C1191 1032 1050 1156 862 1212 C670 1269 471 1202 320 1085 C181 977 100 827 118 680 C134 549 221 450 351 411 C464 377 462 245 548 156 C590 112 642 96 705 95 Z" />
+    </clipPath>
+    <filter id="edge-feather" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+    <filter id="edge-core-feather" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+  </defs>
+  <g clip-path="url(#aperture)">
+    <path
+      d="M705 95 C870 83 955 174 1016 320 C1050 399 1172 431 1250 526 C1333 627 1337 775 1273 889 C1191 1032 1050 1156 862 1212 C670 1269 471 1202 320 1085 C181 977 100 827 118 680 C134 549 221 450 351 411 C464 377 462 245 548 156 C590 112 642 96 705 95 Z"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity=".5"
+      stroke-width="100"
+      filter="url(#edge-feather)"
+    />
+    <path
+      d="M705 95 C870 83 955 174 1016 320 C1050 399 1172 431 1250 526 C1333 627 1337 775 1273 889 C1191 1032 1050 1156 862 1212 C670 1269 471 1202 320 1085 C181 977 100 827 118 680 C134 549 221 450 351 411 C464 377 462 245 548 156 C590 112 642 96 705 95 Z"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity=".82"
+      stroke-width="46"
+      filter="url(#edge-core-feather)"
+    />
+  </g>
+</svg>

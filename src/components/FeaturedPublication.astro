@@ -1,0 +1,355 @@
+---
+import { FileText } from '@lucide/astro';
+
+interface PublicationData {
+  title: string;
+  authors: string[];
+  collaborators?: string[];
+  year: number;
+  status: string;
+  venue?: string;
+  availabilityNote?: string;
+  links?: Partial<Record<'publisher' | 'pdf' | 'doi' | 'arxiv' | 'code' | 'project', string | null>>;
+}
+
+interface Props {
+  publications: PublicationData[];
+}
+
+const { publications } = Astro.props;
+
+const linkLabels = {
+  publisher: 'Publisher',
+  pdf: 'PDF',
+  doi: 'DOI',
+  arxiv: 'arXiv',
+  code: 'Code',
+  project: 'Project',
+} as const;
+
+const formatPeople = (people: string[]) => {
+  if (people.length === 0) return '';
+  if (people.length === 1) return people[0];
+  if (people.length === 2) return `${people[0]} and ${people[1]}`;
+  return `${people.slice(0, -1).join(', ')}, and ${people.at(-1)}`;
+};
+
+const getByline = (publication: PublicationData) => publication.authors.length > 0
+  ? publication.authors.join(', ')
+  : publication.collaborators?.length
+    ? `With ${formatPeople(publication.collaborators)}`
+    : '';
+
+const getLinks = (publication: PublicationData) => Object.entries(publication.links ?? {}).filter(
+  (entry): entry is [keyof typeof linkLabels, string] => Boolean(entry[1])
+);
+
+const publicationGlassConfig = JSON.stringify({
+  blurAmount: 0.25,
+  refraction: 0.6,
+  chromAberration: 0.085,
+  edgeHighlight: 0.2,
+  specular: 0,
+  fresnel: 1,
+  distortion: 0,
+  opacity: 1,
+  cornerRadius: 18.4,
+  zRadius: 18.4,
+  saturation: 0,
+  tintStrength: 0,
+  shadowOpacity: 0.2,
+  shadowSpread: 10,
+  shadowOffsetY: 1,
+});
+---
+
+<section id="publications" class="featured-publication" aria-labelledby="featured-publication-heading">
+  <h2 id="featured-publication-heading" data-reveal data-reveal-order="0">Selected Publications</h2>
+
+  <div class="publication-list">
+    {publications.map((publication, index) => {
+      const byline = getByline(publication);
+      const links = getLinks(publication);
+
+      return (
+        <div
+          class="publication-glass-root"
+          data-reveal
+          data-reveal-order={Math.min(index + 1, 4)}
+          data-liquid-glass-root
+          data-liquid-glass-skip-fonts
+        >
+          <div class="publication-glass-scene" aria-hidden="true"></div>
+          <article
+            class="publication-glass"
+            data-liquid-glass-element
+            data-config={publicationGlassConfig}
+          >
+            <span class="publication-icon" aria-hidden="true">
+              <FileText />
+            </span>
+
+            <div class="publication-copy">
+              <h3>{publication.title}</h3>
+              <p class="publication-byline">{byline}</p>
+              <p class="publication-citation">
+                {publication.venue && <span>{publication.venue}</span>}
+                {publication.venue && <span aria-hidden="true"> · </span>}
+                <span>{publication.year}</span>
+              </p>
+
+              {links.length > 0 && (
+                <div class="publication-links" aria-label={`Links for ${publication.title}`}>
+                  {links.map(([kind, href]) => (
+                    <a href={href} target="_blank" rel="noopener noreferrer">{linkLabels[kind]}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div class="publication-status">
+              <span class="status-badge">{publication.status}</span>
+              {publication.availabilityNote && <span class="availability-note">{publication.availabilityNote}</span>}
+            </div>
+          </article>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .featured-publication {
+    width: min(calc(100% - 3rem), 62.5rem);
+    margin: 0 auto;
+    padding-bottom: 2.1rem;
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    color: var(--color-ink);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .publication-list {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .publication-glass-root {
+    position: relative;
+    isolation: isolate;
+    border-radius: 1.15rem;
+  }
+
+  .publication-glass-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 10% -10%, rgba(255, 255, 255, 0.13), transparent 36%),
+      radial-gradient(
+        circle at 92% 120%,
+        color-mix(in srgb, var(--color-accent-secondary) 9%, transparent),
+        transparent 38%
+      ),
+      radial-gradient(
+        ellipse at 36% 0%,
+        color-mix(in srgb, var(--color-accent) 6%, transparent),
+        transparent 52%
+      );
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .publication-glass {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: start;
+    min-height: 7.4rem;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 1.15rem;
+    background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+    transition: transform 180ms ease;
+  }
+
+  .publication-glass:hover {
+    transform: translateY(-1px);
+  }
+
+  .publication-icon {
+    display: inline-flex;
+    width: 3.4rem;
+    height: 3.4rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 0 0 1px rgba(19, 34, 56, 0.07),
+      0 0.45rem 1.1rem rgba(19, 34, 56, 0.08),
+      inset 0 1px rgba(255, 255, 255, 0.48);
+    color: var(--color-ink);
+    backdrop-filter: blur(10px) saturate(104%);
+    -webkit-backdrop-filter: blur(10px) saturate(104%);
+  }
+
+  .publication-icon :global(svg) {
+    width: 1.45rem;
+    height: 1.45rem;
+    stroke-width: 1.7;
+  }
+
+  .publication-copy h3 {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+
+  .publication-copy p {
+    margin: 0.45rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .publication-copy .publication-citation {
+    margin-top: 0.2rem;
+    font-size: 0.84rem;
+  }
+
+  .publication-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+  }
+
+  .publication-links a {
+    display: inline-flex;
+    min-height: 1.85rem;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-ink);
+    padding: 0.25rem 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .publication-links a:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  }
+
+  .publication-links a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .publication-status {
+    display: flex;
+    min-width: 11rem;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+    padding-top: 0.1rem;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    border-radius: 0.45rem;
+    background: var(--color-accent);
+    color: white;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .availability-note {
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    text-align: right;
+  }
+
+  :global(.dark) .publication-icon {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(3, 8, 14, 0.22);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 0.45rem 1.1rem rgba(0, 0, 0, 0.26),
+      inset 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  @media (max-width: 44rem) {
+    .featured-publication {
+      width: min(calc(100% - 3rem), 35rem);
+      padding-bottom: 1.75rem;
+    }
+
+    .publication-glass {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: 0.9rem;
+      padding: 1rem;
+    }
+
+    .publication-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .publication-status {
+      grid-column: 2;
+      min-width: 0;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+
+    .publication-copy h3 {
+      font-size: 1rem;
+    }
+
+    .availability-note {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .publication-glass-scene {
+      display: none;
+    }
+
+    .publication-glass {
+      border-color: var(--color-border);
+      background: var(--color-surface);
+      box-shadow: none;
+    }
+
+    .publication-icon {
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+</style>

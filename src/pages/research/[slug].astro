@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowLeft, Code2, FileText, Presentation, ScrollText } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LinkButton from '../../components/LinkButton.astro';
+import Tag from '../../components/Tag.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('research');
+
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const {
+  title,
+  subtitle,
+  period,
+  status,
+  summary,
+  technicalSummary,
+  collaborators,
+  methods,
+  topics,
+  highlights,
+  details,
+  figures,
+  relatedPublications,
+  citation,
+  links,
+  visual,
+} = project.data;
+
+const visibleFigures = figures.length > 0
+  ? figures
+  : [
+      {
+        src: visual.mobileImage,
+        alt: `Representative simulation frame for ${title}`,
+        caption: 'Representative simulation frame from the project sequence.',
+        kind: 'frame',
+      },
+    ];
+
+const actionLinks = [
+  { label: 'Paper', href: links.paper, icon: FileText },
+  { label: 'Code', href: links.code, icon: Code2 },
+  { label: 'Slides', href: links.slides, icon: Presentation },
+  { label: 'Poster', href: links.poster, icon: ScrollText },
+];
+
+const statusTone = status === 'ongoing' ? 'cyan' : status === 'complete' || status === 'published' || status === 'accepted' ? 'amber' : 'slate';
+const detailSections = [
+  { label: 'Problem', body: details.problem },
+  { label: 'Approach', body: details.approach },
+  { label: 'Current Public Summary', body: details.outcomes },
+].filter((section) => section.body);
+---
+
+<BaseLayout
+  title={title}
+  description={summary}
+  image={visibleFigures[0]?.src ?? visual.mobileImage}
+>
+  <section class="bg-slate-50 px-6 pb-20 pt-24 text-slate-950 dark:bg-slate-950 dark:text-white">
+    <div class="mx-auto max-w-6xl">
+      <LinkButton href="/research" variant="ghost" class="mb-8">
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        Research
+      </LinkButton>
+
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(20rem,0.46fr)] lg:items-start">
+        <div>
+          <div class="mb-5 flex flex-wrap items-center gap-2">
+            <Tag tone={statusTone}>{status}</Tag>
+            <Tag>{period}</Tag>
+            {(topics.length > 0 ? topics : methods).slice(0, 4).map((topic) => (
+              <Tag tone="cyan">{topic}</Tag>
+            ))}
+          </div>
+
+          <p class="mb-3 font-mono text-sm uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-200">
+            Research Project
+          </p>
+          <h1 class="max-w-4xl text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">
+            {title}
+          </h1>
+          <p class="mt-5 max-w-3xl text-xl leading-8 text-slate-700 dark:text-slate-300">
+            {subtitle}
+          </p>
+          <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-700 dark:text-slate-300">
+            {summary}
+          </p>
+        </div>
+
+        <aside class="rounded-lg border border-slate-300/80 bg-white p-5 shadow-lg shadow-slate-950/5 dark:border-white/10 dark:bg-slate-900/70">
+          <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Project Links</h2>
+          <div class="mt-4 grid gap-2">
+            {actionLinks.map((action) => {
+              const Icon = action.icon;
+
+              return action.href ? (
+                <a
+                  href={action.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="inline-flex h-10 items-center justify-between rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-cyan-500 hover:text-cyan-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-cyan-200 dark:hover:text-cyan-100"
+                >
+                  <span class="inline-flex items-center gap-2">
+                    <Icon class="h-4 w-4" aria-hidden="true" />
+                    {action.label}
+                  </span>
+                  <span aria-hidden="true">Open</span>
+                </a>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  class="inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 text-sm font-semibold text-slate-400 dark:border-white/15 dark:bg-slate-950/50 dark:text-slate-500"
+                >
+                  <Icon class="h-4 w-4" aria-hidden="true" />
+                  {action.label} unavailable
+                </span>
+              );
+            })}
+          </div>
+
+          <div class="mt-5 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-600 dark:border-white/10 dark:text-slate-400">
+            {collaborators.length > 0 ? (
+              <p><strong class="text-slate-900 dark:text-white">Collaborators:</strong> {collaborators.join(', ')}</p>
+            ) : (
+              <p>Collaborator details are not listed yet.</p>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      <figure class="mt-12 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xl shadow-slate-950/5 dark:border-white/10 dark:bg-slate-900">
+        <img
+          src={visibleFigures[0].src}
+          alt={visibleFigures[0].alt}
+          class="aspect-[16/9] w-full object-cover"
+          loading="eager"
+        />
+        {visibleFigures[0].caption && (
+          <figcaption class="border-t border-slate-200 px-5 py-4 text-sm text-slate-600 dark:border-white/10 dark:text-slate-400">
+            {visibleFigures[0].caption}
+          </figcaption>
+        )}
+      </figure>
+
+      <div class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(18rem,0.28fr)]">
+        <article class="rounded-lg border border-slate-300/80 bg-white p-6 shadow-lg shadow-slate-950/5 dark:border-white/10 dark:bg-slate-900/70 sm:p-8">
+          <h2 class="text-2xl font-bold text-slate-950 dark:text-white">Technical Summary</h2>
+          <p class="mt-4 text-base leading-8 text-slate-700 dark:text-slate-300">{technicalSummary}</p>
+
+          {detailSections.length > 0 && (
+            <div class="mt-8 grid gap-6">
+              {detailSections.map((section) => (
+                <section>
+                  <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-200">{section.label}</h3>
+                  <p class="mt-2 leading-8 text-slate-700 dark:text-slate-300">{section.body}</p>
+                </section>
+              ))}
+            </div>
+          )}
+
+          {details.notes.length > 0 && (
+            <div class="mt-8 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 dark:border-white/15 dark:bg-slate-950/60">
+              <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Draft Notes</h3>
+              <ul class="mt-3 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                {details.notes.map((note) => <li>{note}</li>)}
+              </ul>
+            </div>
+          )}
+        </article>
+
+        <aside class="grid content-start gap-6">
+          <section class="rounded-lg border border-slate-300/80 bg-white p-5 dark:border-white/10 dark:bg-slate-900/70">
+            <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Methods</h2>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {methods.map((method) => <Tag>{method}</Tag>)}
+            </div>
+          </section>
+
+          <section class="rounded-lg border border-slate-300/80 bg-white p-5 dark:border-white/10 dark:bg-slate-900/70">
+            <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Highlights</h2>
+            <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-700 dark:text-slate-300">
+              {highlights.map((highlight) => <li>{highlight}</li>)}
+            </ul>
+          </section>
+
+          <section class="rounded-lg border border-slate-300/80 bg-white p-5 dark:border-white/10 dark:bg-slate-900/70">
+            <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Publication Record</h2>
+            {citation ? (
+              <pre class="mt-4 overflow-x-auto rounded-md bg-slate-950 p-4 text-xs leading-5 text-slate-100"><code>{citation}</code></pre>
+            ) : (
+              <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                Citation information is not public yet.
+              </p>
+            )}
+            {relatedPublications.length > 0 && (
+              <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">
+                Related entries: {relatedPublications.join(', ')}
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
+
+      {visibleFigures.length > 1 && (
+        <section class="mt-12">
+          <h2 class="text-2xl font-bold text-slate-950 dark:text-white">Figures</h2>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            {visibleFigures.slice(1).map((figure) => (
+              <figure class="overflow-hidden rounded-lg border border-slate-300 bg-white dark:border-white/10 dark:bg-slate-900">
+                <img src={figure.src} alt={figure.alt} class="aspect-[16/10] w-full object-cover" loading="lazy" />
+                {figure.caption && (
+                  <figcaption class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:text-slate-400">
+                    {figure.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </section>
+</BaseLayout>

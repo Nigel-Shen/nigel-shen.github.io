@@ -1,26 +1,95 @@
-<button id="theme-toggle" class="p-2 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:scale-110 transition-transform">
-  <svg class="hidden dark:block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-  <svg class="block dark:hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+---
+import { Moon, Sun } from '@lucide/astro';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'theme-toggle' } = Astro.props;
+---
+
+<button
+  id={id}
+  type="button"
+  aria-label="Toggle color theme"
+  aria-pressed="false"
+  class="theme-toggle"
+>
+  <Sun class="theme-toggle__sun" aria-hidden="true" />
+  <Moon class="theme-toggle__moon" aria-hidden="true" />
 </button>
 
-<script is:inline>
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  
-  // 1. Check local storage or system preference on load
-  if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
+<script is:inline define:vars={{ toggleId: id }}>
+  (() => {
+    const button = document.getElementById(toggleId);
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    const sync = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      button.setAttribute('aria-pressed', String(isDark));
+      button.setAttribute('title', isDark ? 'Use light theme' : 'Use dark theme');
+    };
+
+    button.addEventListener('click', () => {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      document.dispatchEvent(new CustomEvent('theme-change'));
+    });
+
+    document.addEventListener('theme-change', sync);
+    sync();
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    width: 2.7rem;
+    height: 2.7rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
   }
 
-  // 2. Handle click
-  themeToggleBtn.addEventListener('click', () => {
-    if (document.documentElement.classList.contains('dark')) {
-      document.documentElement.classList.remove('dark');
-      localStorage.theme = 'light';
-    } else {
-      document.documentElement.classList.add('dark');
-      localStorage.theme = 'dark';
+  .theme-toggle:hover {
+    border-color: var(--color-border-strong);
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .theme-toggle :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    stroke-width: 1.7;
+  }
+
+  .theme-toggle__sun {
+    display: none;
+  }
+
+  :global(.dark) .theme-toggle__sun {
+    display: block;
+  }
+
+  :global(.dark) .theme-toggle__moon {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle {
+      transition: none;
     }
-  });
-</script>
+  }
+</style>

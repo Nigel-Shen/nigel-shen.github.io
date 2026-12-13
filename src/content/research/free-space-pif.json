@@ -1,0 +1,46 @@
+{
+  "order": 3,
+  "title": "Free-space Particle-in-Fourier Method",
+  "subtitle": "Spectral kinetic plasma simulation beyond periodic domains",
+  "period": "Spring 2022 - 2023",
+  "status": "complete",
+  "summary": "A free-space extension of particle-in-Fourier methods for high-fidelity kinetic plasma simulations.",
+  "technicalSummary": "This project generalizes the particle-in-Fourier method to free-space and Dirichlet boundary conditions, enabling kinetic plasma simulations with spectral accuracy and conservation of mass, momentum, and energy.",
+  "collaborators": [],
+  "methods": ["Python", "PIF", "Spectral", "Structure-preserving"],
+  "topics": ["Kinetic plasma", "Spectral methods", "Structure preservation"],
+  "highlights": [
+    "Spectral accuracy for non-periodic boundary conditions.",
+    "Conservation of mass, momentum, and energy."
+  ],
+  "details": {
+    "problem": "Particle-in-Fourier methods are naturally tied to periodic settings, while many kinetic plasma simulations need free-space or non-periodic boundary conditions.",
+    "approach": "The public summary describes a free-space extension of the particle-in-Fourier method for non-periodic boundary conditions.",
+    "outcomes": "The checked-in project data emphasizes spectral accuracy and conservation of mass, momentum, and energy.",
+    "notes": [
+      "The current site does not include a public paper, code repository, or citation for this project.",
+      "This page keeps the technical description at the level already present in the structured project record."
+    ]
+  },
+  "figures": [
+    {
+      "src": "/projects/pif/snapshot70.png",
+      "alt": "Free-space particle-in-Fourier kinetic plasma simulation frame",
+      "caption": "Representative frame from the free-space particle-in-Fourier simulation sequence.",
+      "kind": "frame"
+    }
+  ],
+  "relatedPublications": [],
+  "visual": {
+    "folderPath": "/projects/pif/",
+    "filenamePrefix": "snapshot",
+    "frameCount": 100,
+    "mobileImage": "/projects/pif/snapshot70.png"
+  },
+  "links": {
+    "paper": null,
+    "code": null,
+    "slides": null,
+    "poster": null
+  }
+}

@@ -1,0 +1,145 @@
+---
+export interface Props {
+  /** Path to the headshot image in public/ or an imported image URL. */
+  src: string;
+  /** Optional alternate headshot displayed whenever the site uses dark mode. */
+  darkSrc?: string;
+  alt?: string;
+  /** Maximum rendered size in CSS pixels. */
+  size?: number;
+}
+
+const {
+  src,
+  darkSrc,
+  alt = 'Headshot',
+  size = 420,
+} = Astro.props;
+
+const glassConfig = JSON.stringify({
+  bevelMode: 1,
+  blurAmount: 0,
+  refraction: 2,
+  fresnel: 1,
+  floating: false,
+  chromAberration: 0.085,
+  edgeHighlight: 0.00,
+});
+---
+
+<figure
+  class="liquid-glass-portrait"
+  style={`--portrait-size:${size}px`}
+  data-liquid-glass-root
+  data-liquid-glass-skip-fonts
+>
+  <img
+    class="liquid-glass-portrait__photo"
+    data-liquid-glass-photo
+    data-theme-aware-portrait={darkSrc ? '' : undefined}
+    data-light-src={src}
+    data-dark-src={darkSrc}
+    src={src}
+    alt={alt}
+    width="1024"
+    height="768"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+
+  <div
+    class="liquid-glass-portrait__lens"
+    data-liquid-glass-element
+    data-liquid-glass-shape="dome"
+    data-liquid-glass-z-scale="6"
+    data-config={glassConfig}
+    aria-hidden="true"
+  ></div>
+</figure>
+
+<style>
+  .liquid-glass-portrait {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: min(100%, var(--portrait-size));
+    max-width: var(--portrait-size);
+    aspect-ratio: 1;
+    margin: 0;
+  }
+
+  .liquid-glass-portrait__photo,
+  .liquid-glass-portrait__lens {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+
+  .liquid-glass-portrait__photo {
+    z-index: 0;
+    object-fit: cover;
+    object-position: 58% 50%;
+  }
+
+  .liquid-glass-portrait__lens {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @media (max-width: 56rem) {
+    .liquid-glass-portrait {
+      max-width: 24rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .liquid-glass-portrait {
+      max-width: 20.25rem;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass-portrait__lens {
+      display: none;
+    }
+  }
+
+</style>
+
+<script>
+  const themeAwarePortraits = Array.from(
+    document.querySelectorAll<HTMLImageElement>('[data-theme-aware-portrait]'),
+  );
+
+  /** Keep the rendered photo aligned with the class-based site theme. */
+  function syncPortraitTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+
+    for (const portrait of themeAwarePortraits) {
+      const nextSrc = isDark ? portrait.dataset.darkSrc : portrait.dataset.lightSrc;
+      if (nextSrc && portrait.getAttribute('src') !== nextSrc) {
+        portrait.setAttribute('src', nextSrc);
+      }
+    }
+  }
+
+  syncPortraitTheme();
+
+  // Observe the root theme class so saved preferences, system defaults, and
+  // manual theme toggles all drive the same portrait update path.
+  const portraitThemeObserver = new MutationObserver(syncPortraitTheme);
+  portraitThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
+
+  window.addEventListener(
+    'pagehide',
+    () => portraitThemeObserver.disconnect(),
+    { once: true },
+  );
+</script>

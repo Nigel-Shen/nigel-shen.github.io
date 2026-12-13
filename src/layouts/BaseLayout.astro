@@ -2,28 +2,95 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-const { title } = Astro.props;
+import LiquidGlassRuntime from '../components/LiquidGlassRuntime.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Academic portfolio for Nigel Shen, featuring research in numerical methods, fluid dynamics, computational science, and technical writing.',
+  canonical,
+  image = '/profile.jpg',
+  noindex = false,
+} = Astro.props;
+
+const pageTitle = `${title} | Nigel Shen`;
 ---
 
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+
+      (() => {
+        try {
+          const storedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const useDark = storedTheme === 'dark' || (storedTheme === null && prefersDark);
+          document.documentElement.classList.toggle('dark', useDark);
+          document.documentElement.style.colorScheme = useDark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <title>{title} | Nigel Shen</title>
+    <title>{pageTitle}</title>
   </head>
   
-  <body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
+  <body>
+    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-white">
+      Skip to content
+    </a>
     
-    <Navbar />
-    
-    <main class="flex-grow">
-      <slot />
-    </main>
+    <div
+      class="site-liquid-glass-root"
+      data-liquid-glass-root
+      data-liquid-glass-page-root
+      data-liquid-glass-skip-fonts
+    >
+      <Navbar />
 
-    <Footer />
+      <main id="content" class="flex-grow">
+        <slot />
+      </main>
+
+      <Footer />
+    </div>
+
+    <LiquidGlassRuntime />
     
   </body>
 </html>
+
+<style>
+  .site-liquid-glass-root {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    /* LiquidGlass disables selection on capture roots for draggable lenses. */
+    user-select: text !important;
+  }
+</style>

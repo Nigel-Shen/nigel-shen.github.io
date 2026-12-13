@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1333" viewBox="0 0 1440 1333">
+  <defs>
+    <filter id="contact-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+    <filter id="soft-glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+    <filter id="highlight-feather" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+    <linearGradient id="neutral-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".62" />
+      <stop offset=".24" stop-color="#dfe9f3" stop-opacity=".28" />
+      <stop offset=".55" stop-color="#ffffff" stop-opacity=".5" />
+      <stop offset=".78" stop-color="#91a6ba" stop-opacity=".2" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".58" />
+    </linearGradient>
+    <linearGradient id="inner-edge" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".14" />
+      <stop offset=".47" stop-color="#e8f3ff" stop-opacity=".32" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+
+  <!-- The path geometry is shared with the runtime aperture mask. -->
+  <path
+    d="M705 72 C882 62 974 162 1038 312 C1072 391 1195 417 1272 514 C1365 630 1362 790 1293 907 C1206 1053 1062 1178 870 1236 C670 1297 459 1224 303 1103 C159 991 73 836 92 675 C108 534 203 426 340 386 C450 354 441 228 534 133 C580 86 639 70 705 72 Z"
+    fill="none"
+    stroke="#102033"
+    stroke-opacity=".12"
+    stroke-width="28"
+    transform="translate(0 13)"
+    filter="url(#contact-shadow)"
+  />
+
+  <!-- Quiet base edge: enough definition on white without becoming a frame. -->
+  <path
+    d="M705 72 C882 62 974 162 1038 312 C1072 391 1195 417 1272 514 C1365 630 1362 790 1293 907 C1206 1053 1062 1178 870 1236 C670 1297 459 1224 303 1103 C159 991 73 836 92 675 C108 534 203 426 340 386 C450 354 441 228 534 133 C580 86 639 70 705 72 Z"
+    fill="none"
+    stroke="url(#neutral-edge)"
+    stroke-width="13"
+  />
+  <path
+    d="M705 95 C870 83 955 174 1016 320 C1050 399 1172 431 1250 526 C1333 627 1337 775 1273 889 C1191 1032 1050 1156 862 1212 C670 1269 471 1202 320 1085 C181 977 100 827 118 680 C134 549 221 450 351 411 C464 377 462 245 548 156 C590 112 642 96 705 95 Z"
+    fill="none"
+    stroke="url(#inner-edge)"
+    stroke-width="5"
+  />
+
+  <!-- Localized chromatic diffraction; never a continuous rainbow. -->
+  <path d="M122 689 C136 553 224 456 354 416 C441 390 459 308 496 224" fill="none" stroke="#3c80ff" stroke-opacity=".34" stroke-width="6" transform="translate(-4 0)" filter="url(#soft-glow)" />
+  <path d="M133 684 C146 570 220 476 326 432" fill="none" stroke="#55ddc4" stroke-opacity=".23" stroke-width="5" transform="translate(3 0)" filter="url(#soft-glow)" />
+  <path d="M1019 317 C1058 404 1177 434 1256 529 C1302 586 1327 650 1325 716" fill="none" stroke="#ef6e6c" stroke-opacity=".34" stroke-width="6" transform="translate(4 -1)" filter="url(#soft-glow)" />
+  <path d="M1255 532 C1311 602 1331 688 1316 772" fill="none" stroke="#f4bc63" stroke-opacity=".28" stroke-width="5" transform="translate(-1 3)" filter="url(#soft-glow)" />
+  <path d="M1201 1044 C1106 1138 994 1204 864 1243 C749 1278 628 1270 521 1236" fill="none" stroke="#66bff6" stroke-opacity=".25" stroke-width="5" transform="translate(0 4)" filter="url(#soft-glow)" />
+
+  <!-- Irregular specular peaks cover only a minority of the perimeter. -->
+  <path d="M536 131 C582 85 640 68 705 70 C792 65 856 87 905 126" fill="none" stroke="#ffffff" stroke-opacity=".56" stroke-width="12" stroke-linecap="round" filter="url(#highlight-feather)" />
+  <path d="M109 557 C141 476 215 418 305 392" fill="none" stroke="#ffffff" stroke-opacity=".44" stroke-width="13" stroke-linecap="round" filter="url(#highlight-feather)" />
+  <path d="M118 680 C113 741 128 803 159 863" fill="none" stroke="#ffffff" stroke-opacity=".48" stroke-width="11" stroke-linecap="round" filter="url(#highlight-feather)" />
+  <path d="M1292 905 C1264 954 1232 996 1195 1038" fill="none" stroke="#ffffff" stroke-opacity=".36" stroke-width="11" stroke-linecap="round" filter="url(#highlight-feather)" />
+  <path d="M809 1250 C699 1267 592 1254 499 1219" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="13" stroke-linecap="round" filter="url(#highlight-feather)" />
+  <path d="M1285 557 C1317 615 1332 682 1324 743" fill="none" stroke="#ffffff" stroke-opacity=".46" stroke-width="11" stroke-linecap="round" filter="url(#highlight-feather)" />
+</svg>

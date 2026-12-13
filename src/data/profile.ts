@@ -1,0 +1,56 @@
+export const profile = {
+  name: 'Nigel Shen',
+  role: 'PhD Candidate in CSE',
+  institution: 'Massachusetts Institute of Technology',
+  homeIntro:
+    'I study numerical methods for partial differential equations, with a focus on high-order embedded-boundary and immersed methods for fluid dynamics. I am fortunate to be advised by Prof. Wim van Rees during my PhD study.',
+  shortResearch:
+    'I study numerical methods for partial differential equations. I am interested in developing high order embedded boundary methods and immersed methods using advanced finite difference, discontinuous Galerkin and spectral discretizations. I am fortunate to be advised by Prof. Wim van Rees during my PhD study.',
+  biography:
+    'I am a PhD student focusing on numerical methods for PDEs and their applications in fluid dynamics. My research bridges mathematical theory and practical computation, with current work on high-order immersed finite difference, discontinuous Galerkin, and spectral methods for irregular domains. I am fortunate to be advised by Prof. Wim van Rees at MIT.',
+  advisor: 'Prof. Wim van Rees',
+  email: 'shen827@mit.edu',
+  links: {
+    github: 'https://github.com/Nigel-Shen',
+    scholar: 'https://scholar.google.com/citations?user=1TIG2qwAAAAJ&hl=zh-CN',
+  },
+  cv: {
+    pdfPath: null as string | null,
+    lastUpdated: '2026-06-14',
+  },
+  timeline: [
+    {
+      period: '2025 - Present',
+      title: 'Ph.D. Student',
+      description: 'Computational Science & Engineering at MIT',
+    },
+    {
+      period: 'Summer 2024 & 2025',
+      title: 'Graduate Research Assistant',
+      description: 'Flatiron Institute',
+    },
+    {
+      period: '2023 - 2025',
+      title: 'S.M. Student',
+      description: 'Computational Science & Engineering at MIT',
+    },
+    {
+      period: '2019 - 2023',
+      title: 'Undergraduate Student',
+      description: 'Mathematics at NYU',
+    },
+  ],
+  honors: [
+    {
+      title: 'Hollis Cooley Memorial Prize',
+      institution: 'NYU Courant',
+      year: '2023',
+    },
+    {
+      title: 'Magna Cum Laude',
+      institution: 'NYU',
+      year: '2023',
+    },
+  ],
+  skills: ['Julia', 'Python', 'MATLAB', 'LaTeX', 'Markdown', 'Java'],
+};

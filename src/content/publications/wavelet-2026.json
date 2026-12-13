@@ -1,0 +1,17 @@
+{
+  "title": "Wavelet-based grid adaptation with consistent treatment of high-order sharp immersed geometries",
+  "authors": ["Changxiao Nigel Shen", "Wim M. van Rees"],
+  "year": 2026,
+  "status": "preprint",
+  "venue": "arXiv:2603.18403 [math.NA]",
+  "selected": false,
+  "links": {
+    "publisher": null,
+    "pdf": "https://arxiv.org/pdf/2603.18403",
+    "doi": "https://doi.org/10.48550/arXiv.2603.18403",
+    "arxiv": "https://arxiv.org/abs/2603.18403",
+    "code": null,
+    "project": null
+  },
+  "bibtex": "@article{Shen2026Wavelet,\n  title = {Wavelet-based grid adaptation with consistent treatment of high-order sharp immersed geometries},\n  author = {Shen, Changxiao Nigel and van Rees, Wim M.},\n  journal = {arXiv preprint arXiv:2603.18403},\n  year = {2026},\n  doi = {10.48550/arXiv.2603.18403}\n}"
+}

@@ -1,0 +1,226 @@
+---
+import { ArrowRight } from '@lucide/astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'glass' | 'ghost' | 'icon';
+  external?: boolean;
+  showArrow?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'secondary',
+  external = false,
+  showArrow = false,
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const glassConfig = JSON.stringify({
+  button: true,
+  blurAmount: 0.25,
+  refraction: 0.6,
+  chromAberration: 0.085,
+  edgeHighlight: 0.2,
+  specular: 0,
+  fresnel: 1,
+  distortion: 0,
+  opacity: 1,
+  saturation: 0,
+  tintStrength: 0,
+  shadowOpacity: 0.2,
+  shadowSpread: 10,
+  shadowOffsetY: 1,
+});
+---
+
+{variant === 'glass' ? (
+  <span
+    class="link-button-root"
+    data-liquid-glass-root
+    data-liquid-glass-skip-fonts
+  >
+    <span class="link-button-scene" aria-hidden="true"></span>
+    <a
+      href={href}
+      aria-label={ariaLabel}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noreferrer' : undefined}
+      class:list={['link-button', `link-button--${variant}`, className]}
+      data-liquid-glass-element
+      data-liquid-glass-shape="pill"
+      data-config={glassConfig}
+    >
+      <slot />
+      {showArrow && <ArrowRight class="link-button__arrow" aria-hidden="true" />}
+    </a>
+  </span>
+) : (
+  <a
+    href={href}
+    aria-label={ariaLabel}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noreferrer' : undefined}
+    class:list={['link-button', `link-button--${variant}`, className]}
+  >
+    <slot />
+    {showArrow && <ArrowRight class="link-button__arrow" aria-hidden="true" />}
+  </a>
+)}
+
+<style>
+  .link-button-root {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    border-radius: 999px;
+  }
+
+  .link-button-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.16), transparent 48%),
+      radial-gradient(
+        circle at 82% 100%,
+        color-mix(in srgb, var(--color-accent-secondary) 12%, transparent),
+        transparent 42%
+      ),
+      radial-gradient(
+        ellipse at 38% 10%,
+        color-mix(in srgb, var(--color-accent) 9%, transparent),
+        transparent 55%
+      );
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .link-button {
+    display: inline-flex;
+    min-height: 3.05rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.72rem 1.35rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .link-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .link-button:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .link-button--primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: white;
+    box-shadow: 0 0.75rem 1.75rem rgba(36, 54, 75, 0.14);
+  }
+
+  .link-button--primary:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+  }
+
+  .link-button--secondary {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .link-button--secondary:hover {
+    border-color: var(--color-accent-secondary);
+  }
+
+  .link-button--glass {
+    position: relative;
+    z-index: 1;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+    color: var(--color-ink);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+    text-shadow: 0 1px 1px var(--color-canvas), 0 0 0.35rem var(--color-canvas);
+  }
+
+  .link-button--glass:hover {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-surface) 48%, transparent);
+  }
+
+  .link-button--ghost {
+    color: var(--color-text-muted);
+  }
+
+  .link-button--ghost:hover {
+    border-color: var(--color-border);
+    color: var(--color-ink);
+  }
+
+  .link-button--icon {
+    width: 3.05rem;
+    padding: 0;
+    border-color: var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .link-button__arrow {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 160ms ease;
+  }
+
+  .link-button:hover .link-button__arrow {
+    transform: translateX(0.18rem);
+  }
+
+  :global(.dark) .link-button--primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: white;
+    box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.24);
+  }
+
+  @media (max-width: 40rem) {
+    .link-button-root,
+    .link-button {
+      width: 100%;
+      min-height: 3.15rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link-button,
+    .link-button__arrow {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .link-button-scene {
+      display: none;
+    }
+
+    .link-button--glass {
+      border-color: var(--color-border-strong);
+      background: var(--color-surface);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+export interface Props {
+  src: string;
+  alt?: string;
+  size?: number;
+  objectPosition?: string;
+  landmarkLabel?: string;
+}
+
+const {
+  src,
+  alt = '',
+  size = 420,
+  objectPosition = '50% 50%',
+  landmarkLabel,
+} = Astro.props;
+
+---
+
+<div
+  class="research-lens-frame"
+  style={`--research-lens-size:${size}px;--research-lens-position:${objectPosition}`}
+>
+  <figure
+    class="research-lens"
+    data-liquid-glass-root
+    data-liquid-glass-skip-fonts
+    role={landmarkLabel ? 'navigation' : undefined}
+    aria-label={landmarkLabel}
+    aria-hidden={!alt && !landmarkLabel ? 'true' : undefined}
+  >
+    <span class="research-lens__scene" aria-hidden="true"></span>
+
+    <span
+      class="research-lens__image"
+      style={`--research-lens-image:url("${src}")`}
+      role={alt ? 'img' : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : 'true'}
+    ></span>
+
+    <slot />
+  </figure>
+</div>
+
+<style>
+  .research-lens-frame {
+    position: relative;
+    width: min(100%, var(--research-lens-size));
+    max-width: var(--research-lens-size);
+    aspect-ratio: 1;
+  }
+
+  .research-lens {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: grid;
+    width: calc(100% + 11rem);
+    max-width: none;
+    aspect-ratio: 1;
+    place-items: center;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .research-lens__scene {
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: 0;
+    background: var(--color-canvas);
+    pointer-events: none;
+  }
+
+  .research-lens__image {
+    position: relative;
+    grid-area: 1 / 1;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% - 11rem);
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--color-border-strong) 62%, white);
+    border-radius: 50%;
+    background-image: var(--research-lens-image);
+    background-position: var(--research-lens-position);
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 1.25rem 1.85rem rgba(19, 34, 56, 0.18));
+  }
+
+  :global(.dark) .research-lens__image {
+    filter: drop-shadow(0 1.25rem 1.9rem rgba(0, 0, 0, 0.34));
+  }
+
+  @media (max-width: 56rem) {
+    .research-lens-frame {
+      max-width: 24rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .research-lens-frame {
+      max-width: 20.25rem;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .research-lens__image {
+      filter: none;
+      border-color: var(--color-border-strong);
+    }
+  }
+</style>

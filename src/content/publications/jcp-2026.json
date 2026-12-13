@@ -1,0 +1,17 @@
+{
+  "title": "A fourth order sharp immersed method for the incompressible Navier-Stokes equations with stationary and moving boundaries and interfaces",
+  "authors": ["Xinjie Ji", "Changxiao Nigel Shen", "Wim M. van Rees"],
+  "year": 2026,
+  "status": "published",
+  "venue": "Journal of Computational Physics 556, 114806",
+  "selected": true,
+  "links": {
+    "publisher": "https://www.sciencedirect.com/science/article/pii/S0021999126001567",
+    "pdf": null,
+    "doi": "https://doi.org/10.1016/j.jcp.2026.114806",
+    "arxiv": null,
+    "code": null,
+    "project": null
+  },
+  "bibtex": "@article{Ji2026FourthOrder,\n  title = {A fourth order sharp immersed method for the incompressible Navier--Stokes equations with stationary and moving boundaries and interfaces},\n  author = {Ji, Xinjie and Shen, Changxiao Nigel and van Rees, Wim M.},\n  journal = {Journal of Computational Physics},\n  volume = {556},\n  pages = {114806},\n  year = {2026},\n  doi = {10.1016/j.jcp.2026.114806}\n}"
+}

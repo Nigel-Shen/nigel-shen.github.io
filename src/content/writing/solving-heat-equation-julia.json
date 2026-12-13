@@ -1,0 +1,7 @@
+{
+  "title": "Solving the Heat Equation in Julia",
+  "date": "2026-02-01",
+  "description": "A look at high-performance finite difference methods using Julia's broadcasting capabilities.",
+  "tag": "Numerical Methods",
+  "url": "/blog/tech/first-post"
+}

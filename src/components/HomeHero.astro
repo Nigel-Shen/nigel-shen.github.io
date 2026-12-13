@@ -1,0 +1,169 @@
+---
+import { FileText } from '@lucide/astro';
+import LinkButton from './LinkButton.astro';
+import LiquidGlassPortrait from './LiquidGlassPortrait.astro';
+import { profile } from '../data/profile';
+---
+
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__grid">
+    <div class="home-hero__heading" data-reveal data-reveal-order="0">
+      <h1 id="home-title" class="water-title">
+        <span>{profile.name}</span>
+      </h1>
+      <p class="home-hero__role">
+        {profile.role} @ MIT
+      </p>
+    </div>
+
+    <div class="home-hero__portrait" data-reveal data-reveal-order="1">
+      <LiquidGlassPortrait
+        src="/profile.jpg"
+        darkSrc="/profile-dark.jpg"
+        alt="Portrait of Nigel Shen"
+        size={448}
+      />
+    </div>
+
+    <div class="home-hero__details" data-reveal data-reveal-order="2">
+      <p class="home-hero__intro">{profile.homeIntro}</p>
+      <div class="home-hero__actions">
+        <LinkButton href="/cv" variant="glass">
+          <FileText class="h-4 w-4" aria-hidden="true" />
+          View CV
+        </LinkButton>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    padding: 8.5rem 1.5rem 4.5rem;
+  }
+
+  .home-hero__grid {
+    display: grid;
+    grid-template-areas:
+      'heading portrait'
+      'details portrait';
+    grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.92fr);
+    column-gap: 4.5rem;
+    row-gap: 1.75rem;
+    align-items: center;
+    width: min(100%, 62.5rem);
+    margin: 0 auto;
+  }
+
+  .home-hero__heading {
+    grid-area: heading;
+    align-self: end;
+  }
+
+  .home-hero__details {
+    grid-area: details;
+    align-self: start;
+  }
+
+  .home-hero__portrait {
+    grid-area: portrait;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .water-title {
+    display: inline-block;
+    margin: 0;
+    color: var(--color-ink);
+    font-family: "PilGi", "PilGi Regular", "Marker Felt", cursive;
+    font-size: clamp(4.25rem, 6.3vw, 6.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.025em;
+    text-wrap: balance;
+    word-spacing: -0.2em;
+  }
+
+  .home-hero__role {
+    margin: 1.75rem 0 0;
+    color: var(--color-ink);
+    font-size: clamp(1.45rem, 2.25vw, 2rem);
+    font-weight: 600;
+    line-height: 1.26;
+    letter-spacing: -0.035em;
+  }
+
+  .home-hero__intro {
+    max-width: 32rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 1.08rem;
+    line-height: 1.68;
+  }
+
+  .home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 1.75rem;
+  }
+
+  @media (max-width: 56rem) {
+    .home-hero {
+      padding-top: 7.5rem;
+    }
+
+    .home-hero__grid {
+      grid-template-areas:
+        'heading'
+        'portrait'
+        'details';
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      width: min(100%, 38rem);
+    }
+
+    .home-hero__portrait {
+      justify-content: center;
+    }
+
+    .home-hero__intro {
+      max-width: 36rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .home-hero {
+      padding: 6.4rem 1.5rem 2.4rem;
+    }
+
+    .home-hero__grid {
+      gap: 1.2rem;
+    }
+
+    .water-title {
+      font-size: clamp(3.05rem, 14vw, 3.55rem);
+      line-height: 1.08;
+      letter-spacing: 0.015em;
+      word-spacing: -0.16em;
+    }
+
+    .home-hero__role {
+      margin-top: 0.95rem;
+      font-size: 1.06rem;
+      line-height: 1.34;
+    }
+
+    .home-hero__intro {
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .home-hero__actions {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 1.1rem;
+    }
+  }
+
+</style>

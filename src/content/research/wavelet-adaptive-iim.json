@@ -1,0 +1,46 @@
+{
+  "order": 1,
+  "title": "Wavelet-Based Adaptive IIM",
+  "subtitle": "Adaptive immersed interface methods on smooth irregular domains",
+  "period": "Fall 2023 - Fall 2025",
+  "status": "ongoing",
+  "summary": "A wavelet transform algorithm for robust error control in fluid dynamics simulations on smooth irregular domains.",
+  "technicalSummary": "This project develops a wavelet transform algorithm on general smooth irregular domains, with adaptivity concentrated near interfaces and compatibility with high-order immersed interface methods.",
+  "collaborators": [],
+  "methods": ["Julia", "IIM", "Wavelets", "Adaptivity"],
+  "topics": ["Immersed methods", "Adaptivity", "Julia"],
+  "highlights": [
+    "Compatible with high-order immersed interface methods.",
+    "Adaptive near interfaces where resolution is most useful."
+  ],
+  "details": {
+    "problem": "High-order immersed interface simulations need accurate error control on smooth irregular domains without spending resolution uniformly everywhere.",
+    "approach": "The draft project direction uses wavelet-based error indicators so refinement can concentrate near interfaces and other regions where added resolution is most useful.",
+    "outcomes": "The current public site content presents this as ongoing work, with emphasis on compatibility with high-order immersed interface methods.",
+    "notes": [
+      "Detailed convergence data and publication links are intentionally omitted until they are public.",
+      "This page is a draft research summary rather than a complete paper record."
+    ]
+  },
+  "figures": [
+    {
+      "src": "/projects/wavelet/snapshot_dk96.png",
+      "alt": "Wavelet adaptive immersed interface simulation frame",
+      "caption": "Representative simulation frame from the wavelet adaptive immersed interface sequence.",
+      "kind": "frame"
+    }
+  ],
+  "relatedPublications": [],
+  "visual": {
+    "folderPath": "/projects/wavelet/",
+    "filenamePrefix": "snapshot_dk",
+    "frameCount": 96,
+    "mobileImage": "/projects/wavelet/snapshot_dk96.png"
+  },
+  "links": {
+    "paper": null,
+    "code": null,
+    "slides": null,
+    "poster": null
+  }
+}

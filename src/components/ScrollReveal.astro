@@ -1,0 +1,101 @@
+<style is:global>
+  [data-reveal] {
+    --reveal-delay: 0ms;
+    opacity: 1;
+    transform: none;
+  }
+
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay);
+    will-change: opacity, transform;
+  }
+
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  [data-reveal-order='1'] {
+    --reveal-delay: 70ms;
+  }
+
+  [data-reveal-order='2'] {
+    --reveal-delay: 140ms;
+  }
+
+  [data-reveal-order='3'] {
+    --reveal-delay: 210ms;
+  }
+
+  [data-reveal-order='4'] {
+    --reveal-delay: 280ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  const revealElements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let observer: IntersectionObserver | undefined;
+
+  const reveal = (element: HTMLElement) => {
+    element.classList.add('is-revealed');
+    observer?.unobserve(element);
+  };
+
+  const revealAll = () => {
+    revealElements.forEach(reveal);
+  };
+
+  try {
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      revealAll();
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+              reveal(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.15,
+          rootMargin: '0px 0px -10% 0px',
+        },
+      );
+
+      revealElements.forEach((element) => observer?.observe(element));
+
+      document.addEventListener('focusin', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const hiddenReveal = event.target.closest<HTMLElement>('[data-reveal]:not(.is-revealed)');
+        if (hiddenReveal) reveal(hiddenReveal);
+      });
+
+      reducedMotion.addEventListener('change', (event) => {
+        if (!event.matches) return;
+        observer?.disconnect();
+        revealAll();
+      });
+    }
+  } catch {
+    observer?.disconnect();
+    revealAll();
+  }
+</script>

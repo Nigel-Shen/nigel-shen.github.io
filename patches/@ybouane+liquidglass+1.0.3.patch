@@ -1,0 +1,133 @@
+diff --git a/node_modules/@ybouane/liquidglass/dist/index.js b/node_modules/@ybouane/liquidglass/dist/index.js
+index 10897f2..ac2b35d 100644
+--- a/node_modules/@ybouane/liquidglass/dist/index.js
++++ b/node_modules/@ybouane/liquidglass/dist/index.js
+@@ -1038,6 +1038,13 @@ var HtmlCapture = class {
+    * the @font-face blocks, and inline each url(...) ourselves.
+    */
+   async prefetchFontEmbedCSS() {
++    // Explicitly isolated surfaces render their text directly above the
++    // shader, so embedding every document font cannot improve the capture.
++    // Skipping the scan also avoids resolving unrelated global font URLs.
++    if (this.root.hasAttribute("data-liquid-glass-skip-fonts")) {
++      this._fontBlocks = [];
++      return;
++    }
+     if (!_sharedFontBlocks) {
+       _sharedFontBlocks = buildFontBlocks();
+     }
+@@ -1361,6 +1368,13 @@ void main() {
+ 	float caS = u_chroma * 18.0 * (edge * 0.7 + 0.3) * 2.0;
+ 	vec2 caD = N.xy * caS * pxToUV;
+ 	vec2 base = v_screenUV + refr + micro;
++	float sourceAlpha = max(
++		texture2D(u_bgTex, base).a,
++		max(
++			texture2D(u_bgTex, base + caD).a,
++			texture2D(u_bgTex, base - caD).a
++		)
++	);
+ 
+ 	vec3 sharp = vec3(
+ 		texture2D(u_bgTex,  base + caD).r,
+@@ -1429,7 +1443,17 @@ void main() {
+ 	fin += vec3(envRefl);
+ 	fin = mix(fin, vec3(1.0), fres * 0.2);
+ 
+-	gl_FragColor = vec4(fin, mask * u_alpha);
++	// Preserve the captured scene's transparency. Optical highlights remain
++	// visible over transparent pixels without turning the whole panel opaque.
++	float highlightAlpha = clamp(
++		totalSpec + rim + innerGlow
++		+ innerStroke * u_edgeHL * 0.55
++		+ envRefl + fres * 0.08,
++		0.0,
++		1.0
++	);
++	float glassAlpha = max(sourceAlpha, highlightAlpha);
++	gl_FragColor = vec4(fin, mask * u_alpha * glassAlpha);
+ }`;
+ 
+ // src/GlassRenderer.ts
+@@ -2596,8 +2620,9 @@ var LiquidGlass = class _LiquidGlass {
+     } else {
+       this._sceneCtx.clearRect(0, 0, width, height);
+     }
+-    this._sceneCtx.fillStyle = "#ffffff";
+-    this._sceneCtx.fillRect(0, 0, width, height);
++    // Preserve empty regions as transparent. The fragment shader carries
++    // captured alpha through to the output, so filling this buffer would
++    // turn a genuinely transparent glass surface into an opaque panel.
+   }
+   _glassHasDynamicContributors(currentGlass, sampleRect, rootRect, dpr) {
+     if (this._childHasDynamicContent(currentGlass)) return true;
+diff --git a/node_modules/@ybouane/liquidglass/src/HtmlCapture.ts b/node_modules/@ybouane/liquidglass/src/HtmlCapture.ts
+index e964c9d..5afe000 100644
+--- a/node_modules/@ybouane/liquidglass/src/HtmlCapture.ts
++++ b/node_modules/@ybouane/liquidglass/src/HtmlCapture.ts
+@@ -390,6 +390,14 @@ export class HtmlCapture {
+ 	 * the @font-face blocks, and inline each url(...) ourselves.
+ 	 */
+ 	async prefetchFontEmbedCSS(): Promise<void> {
++		// Explicitly isolated surfaces render their text directly above the
++		// shader, so embedding every document font cannot improve the capture.
++		// Skipping the scan also avoids resolving unrelated global font URLs.
++		if (this.root.hasAttribute('data-liquid-glass-skip-fonts')) {
++			this._fontBlocks = [];
++			return;
++		}
++
+ 		if (!_sharedFontBlocks) {
+ 			_sharedFontBlocks = buildFontBlocks();
+ 		}
+diff --git a/node_modules/@ybouane/liquidglass/src/LiquidGlass.ts b/node_modules/@ybouane/liquidglass/src/LiquidGlass.ts
+index eb224d2..a1d0e96 100644
+--- a/node_modules/@ybouane/liquidglass/src/LiquidGlass.ts
++++ b/node_modules/@ybouane/liquidglass/src/LiquidGlass.ts
+@@ -1147,8 +1147,9 @@ export class LiquidGlass {
+ 		} else {
+ 			this._sceneCtx.clearRect(0, 0, width, height);
+ 		}
+-		this._sceneCtx.fillStyle = '#ffffff';
+-		this._sceneCtx.fillRect(0, 0, width, height);
++		// Preserve empty regions as transparent. The fragment shader carries
++		// captured alpha through to the output, so filling this buffer would
++		// turn a genuinely transparent glass surface into an opaque panel.
+ 	}
+ 
+ 	private _glassHasDynamicContributors(
+diff --git a/node_modules/@ybouane/liquidglass/src/shaders.ts b/node_modules/@ybouane/liquidglass/src/shaders.ts
+index daa399a..36ec305 100644
+--- a/node_modules/@ybouane/liquidglass/src/shaders.ts
++++ b/node_modules/@ybouane/liquidglass/src/shaders.ts
+@@ -214,6 +214,13 @@ void main() {
+ 	float caS = u_chroma * 18.0 * (edge * 0.7 + 0.3) * 2.0;
+ 	vec2 caD = N.xy * caS * pxToUV;
+ 	vec2 base = v_screenUV + refr + micro;
++	float sourceAlpha = max(
++		texture2D(u_bgTex, base).a,
++		max(
++			texture2D(u_bgTex, base + caD).a,
++			texture2D(u_bgTex, base - caD).a
++		)
++	);
+ 
+ 	vec3 sharp = vec3(
+ 		texture2D(u_bgTex,  base + caD).r,
+@@ -282,5 +289,15 @@ void main() {
+ 	fin += vec3(envRefl);
+ 	fin = mix(fin, vec3(1.0), fres * 0.2);
+ 
+-	gl_FragColor = vec4(fin, mask * u_alpha);
++	// Preserve the captured scene's transparency. Optical highlights remain
++	// visible over transparent pixels without turning the whole panel opaque.
++	float highlightAlpha = clamp(
++		totalSpec + rim + innerGlow
++		+ innerStroke * u_edgeHL * 0.55
++		+ envRefl + fres * 0.08,
++		0.0,
++		1.0
++	);
++	float glassAlpha = max(sourceAlpha, highlightAlpha);
++	gl_FragColor = vec4(fin, mask * u_alpha * glassAlpha);
+ }`;

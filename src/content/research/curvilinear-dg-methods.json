@@ -1,0 +1,46 @@
+{
+  "order": 2,
+  "title": "Curvilinear DG Methods",
+  "subtitle": "High-order discontinuous Galerkin methods on cut-cell meshes",
+  "period": "Summer 2024 & 2025",
+  "status": "ongoing",
+  "summary": "A discontinuous Galerkin approach for cut-cell meshes stabilized with generalized state redistribution.",
+  "technicalSummary": "Plain discontinuous Galerkin methods on cut-cell meshes can lead to high condition numbers. This project applies generalized state redistribution so the discretization remains efficient and symmetric positive definite.",
+  "collaborators": [],
+  "methods": ["Julia", "DG", "SRD", "Adaptivity"],
+  "topics": ["Discontinuous Galerkin", "Cut cells", "Julia"],
+  "highlights": [
+    "High-order accuracy and efficiency.",
+    "Discretization remains symmetric positive definite."
+  ],
+  "details": {
+    "problem": "Cut-cell discontinuous Galerkin discretizations can become poorly conditioned, making otherwise accurate methods harder to use efficiently.",
+    "approach": "The public project summary describes generalized state redistribution as the stabilizing mechanism for the curvilinear DG setting.",
+    "outcomes": "The current site data highlights high-order accuracy, efficiency, and a symmetric positive definite discretization.",
+    "notes": [
+      "The implementation details are intentionally summarized until public writeups or links are available.",
+      "This page is intended as a richer draft project page, not as a substitute for a publication."
+    ]
+  },
+  "figures": [
+    {
+      "src": "/projects/dg/snapshot70.png",
+      "alt": "Curvilinear discontinuous Galerkin simulation frame on a cut-cell mesh",
+      "caption": "Representative frame from the curvilinear DG project sequence.",
+      "kind": "frame"
+    }
+  ],
+  "relatedPublications": [],
+  "visual": {
+    "folderPath": "/projects/dg/",
+    "filenamePrefix": "snapshot",
+    "frameCount": 70,
+    "mobileImage": "/projects/dg/snapshot70.png"
+  },
+  "links": {
+    "paper": null,
+    "code": null,
+    "slides": null,
+    "poster": null
+  }
+}
