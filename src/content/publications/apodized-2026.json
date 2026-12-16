@@ -1,0 +1,17 @@
+{
+  "title": "Apodized spectral method with energy stability for hyperbolic PDEs on smooth irregular domains",
+  "authors": ["Changxiao Nigel Shen", "Daniel Fortunato", "Keaton J. Burns", "Wim M. van Rees"],
+  "year": 2026,
+  "status": "preprint",
+  "venue": "arXiv:2612.18074 [math.NA]",
+  "selected": false,
+  "links": {
+    "publisher": null,
+    "pdf": "https://arxiv.org/pdf/2612.18074",
+    "doi": "https://doi.org/10.48550/arXiv.2612.18074",
+    "arxiv": "https://arxiv.org/abs/2612.18074",
+    "code": null,
+    "project": null
+  },
+  "bibtex": "@article{Shen2026Apodized,\n  title = {Apodized spectral method with energy stability for hyperbolic PDEs on smooth irregular domains},\n  author = {Shen, Changxiao Nigel and Fortunato, Daniel and Burns, Keaton J. and van Rees, Wim M.},\n  journal = {arXiv preprint arXiv:2612.18074},\n  year = {2026},\n  doi = {10.48550/arXiv.2612.18074}\n}"
+}

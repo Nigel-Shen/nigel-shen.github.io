@@ -75,7 +75,7 @@ export const cv = {
   publications: [
     {
       authors: 'C. Shen, D. Fortunato, K. Burns, W. van Rees',
-      title: 'Apodized spectral methods for hyperbolic PDEs on smooth irregular domains with energy stability',
+      title: 'Apodized spectral method with energy stability for hyperbolic PDEs on smooth irregular domains',
       venue: 'Submitted to SIAM Journal on Scientific Computing',
       year: '2026',
     },
